@@ -67,10 +67,12 @@ this order:
 2. What I built — with the live demo link or the diagram
 3. How it works — the diagram, then two or three real technical decisions
 4. Built with — the actual stack
-5. Outcome — a number
+5. Outcome — a number where one exists
 
-Block 5 is mandatory. If there is no number, the page is not ready. Ask
-before writing it.
+Block 5 carries a number when there is a real one. For a tool that has not
+been deployed yet there is none, and inventing one breaches the rule against
+claiming what has not been demonstrated: write the honest status instead, or
+leave the block out. Do not block the page on it and do not keep asking.
 
 ## Demos
 

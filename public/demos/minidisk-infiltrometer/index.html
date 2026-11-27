@@ -1,0 +1,1403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mini Disk Infiltrometer Trainer</title>
+<style>
+@font-face{font-family:'IBM Plex Sans';src:url('/fonts/ibm-plex-sans-latin-400-normal.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:'IBM Plex Sans';src:url('/fonts/ibm-plex-sans-latin-500-normal.woff2') format('woff2');font-weight:500;font-style:normal;font-display:swap}
+@font-face{font-family:'IBM Plex Sans';src:url('/fonts/ibm-plex-sans-latin-600-normal.woff2') format('woff2');font-weight:600;font-style:normal;font-display:swap}
+@font-face{font-family:'IBM Plex Mono';src:url('/fonts/ibm-plex-mono-latin-400-normal.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:'IBM Plex Mono';src:url('/fonts/ibm-plex-mono-latin-500-normal.woff2') format('woff2');font-weight:500;font-style:normal;font-display:swap}
+:root{
+  --paper:#f5f3ee; --card:#ffffff; --ink:#1b2430; --ink2:#4a5566; --mute:#7b8494; --line:#dcd8cf;
+  --accent:#0f6e8c; --accent2:#0b5670; --accentBg:#e3f1f5;
+  --water:#3d8fd6; --waterL:#a9d0f2; --soil:#8a6a48; --soilD:#6b4f33; --wet:#4f3b28;
+  --ok:#2e7d32; --okBg:#e6f3e7; --warn:#b26a00; --warnBg:#fff3dc; --bad:#b3261e; --badBg:#fde8e6;
+  --mono:'IBM Plex Mono',ui-monospace,Consolas,monospace; --sans:'IBM Plex Sans',system-ui,Segoe UI,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.55 var(--sans)}
+button,select,input{font:inherit}
+header{position:sticky;top:0;z-index:20;background:var(--ink);color:#fff;padding:10px 20px 0}
+.hrow{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+header h1{font-size:19px;margin:0;font-weight:700;letter-spacing:.2px}
+header .sub{font-size:12.5px;color:#b9c3d1}
+nav{display:flex;gap:2px;margin-top:8px;flex-wrap:wrap}
+nav button{background:transparent;color:#c9d2de;border:0;border-bottom:3px solid transparent;padding:7px 14px 8px;cursor:pointer;font-weight:600;font-size:14px}
+nav button:hover{color:#fff}
+nav button.on{color:#fff;border-bottom-color:#5fc3df}
+nav .num{display:inline-block;width:20px;height:20px;line-height:20px;border-radius:50%;background:#35435a;text-align:center;font-size:12px;margin-right:6px}
+nav button.on .num{background:#5fc3df;color:var(--ink)}
+main{padding:18px 20px 40px}
+.tab{display:none}.tab.on{display:block}
+.doc{max-width:1120px;margin:0 auto}
+h2{font-size:22px;margin:4px 0 10px}
+h3{font-size:17px;margin:22px 0 8px;color:var(--accent2)}
+h4{font-size:15px;margin:14px 0 6px}
+p{margin:6px 0 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:12px 0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.eq{font-family:'Cambria Math','Times New Roman',serif;font-size:18px;background:#f8f7f3;border-left:3px solid var(--accent);padding:8px 14px;margin:8px 0;border-radius:0 6px 6px 0;overflow-x:auto}
+.eq .tag{float:right;font:12px var(--sans);color:var(--mute);margin-top:4px}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 3px}
+.frac>span:first-child{border-bottom:1px solid currentColor;padding:0 4px}
+.frac>span:last-child{padding:0 4px}
+i.v{font-style:italic}
+.note{font-size:13.5px;background:var(--warnBg);border:1px solid #f0d49b;border-radius:8px;padding:8px 12px;margin:10px 0}
+.note.blue{background:var(--accentBg);border-color:#b7dbe6}
+.note.red{background:var(--badBg);border-color:#f2b8b2}
+.src{display:inline-block;font:600 11px var(--sans);padding:1px 7px;border-radius:10px;background:#e9e5dc;color:#5b5446;vertical-align:1px;margin-left:4px;white-space:nowrap}
+.src.man{background:#dcebf7;color:#1d4f7a}
+.src.fp{background:#eee6f7;color:#5a3a82}
+.src.mac{background:#e3f2e5;color:#2c6a31}
+table.t{border-collapse:collapse;width:100%;font-size:13.5px}
+table.t th,table.t td{border-bottom:1px solid var(--line);padding:5px 8px;text-align:right}
+table.t th{background:#efece5;font-weight:600}
+table.t th:first-child,table.t td:first-child{text-align:left}
+.mono{font-family:var(--mono)}
+.btn{background:var(--card);border:1px solid #b9b4a8;border-radius:7px;padding:6px 11px;cursor:pointer;color:var(--ink);font-size:13.5px;font-weight:500;user-select:none;-webkit-user-select:none;touch-action:none}
+.btn:hover{border-color:var(--accent);color:var(--accent2)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.pri:hover{background:var(--accent2);color:#fff}
+.btn.warn{border-color:#d9a650;background:var(--warnBg)}
+.btn.down{background:var(--accentBg)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btnrow{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+label.inl{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;margin-right:10px}
+select,input[type=number],input[type=text]{border:1px solid #b9b4a8;border-radius:6px;padding:4px 7px;background:#fff;color:var(--ink)}
+.chartwrap{position:relative;height:300px}
+.chartwrap canvas{position:absolute;inset:0;width:100%;height:100%}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:14px}
+.kv b{font-weight:600;color:var(--ink2)}
+.kv>*{min-width:0}.kv select{width:100%}
+.pill{display:inline-block;padding:2px 9px;border-radius:12px;font-size:12.5px;font-weight:600}
+.pill.ok{background:var(--okBg);color:var(--ok)}.pill.warn{background:var(--warnBg);color:var(--warn)}.pill.bad{background:var(--badBg);color:var(--bad)}
+
+/* ---------- OPERATE ---------- */
+#opStage{transform-origin:0 0}
+.op{display:grid;grid-template-columns:330px 250px 1fr;gap:14px;align-items:start;width:1520px}
+.rgrid{display:grid;grid-template-columns:1fr 1.15fr;gap:14px;align-items:start}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.panel h4{margin:0 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:var(--mute)}
+#instr{display:block;width:306px;height:640px}
+.live{font-family:var(--mono);font-size:26px;font-weight:600;letter-spacing:.5px}
+.lbl{font-size:11.5px;color:var(--mute);text-transform:uppercase;letter-spacing:.5px}
+.ro{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;margin-top:8px}
+.ro div .live{font-size:17px}
+#mag{display:block;width:226px;height:300px;border-radius:8px;background:#eef4f8}
+.speed button{padding:3px 8px;font-size:12.5px}
+.speed button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.steps{list-style:none;margin:0;padding:0;font-size:13px;max-height:470px;overflow:auto}
+.steps li{display:grid;grid-template-columns:22px 1fr;gap:4px;padding:3px 4px;border-radius:6px;color:var(--mute)}
+.steps li .ck{width:16px;height:16px;border-radius:4px;border:1.5px solid #b9b4a8;margin-top:2px;display:flex;align-items:center;justify-content:center;font-size:11px;color:#fff}
+.steps li.done{color:var(--ink2)}
+.steps li.done .ck{background:var(--ok);border-color:var(--ok)}
+.steps li.cur{background:var(--accentBg);color:var(--ink);font-weight:600}
+.steps li.cur .ck{border-color:var(--accent)}
+.instr{background:var(--accentBg);border-radius:8px;padding:8px 10px;font-size:13.5px;margin:8px 0;min-height:44px}
+.msg{font-size:13px;border-radius:7px;padding:6px 10px;margin:6px 0}
+.msg.warn{background:var(--warnBg);color:#6d4300}.msg.bad{background:var(--badBg);color:var(--bad)}.msg.ok{background:var(--okBg);color:var(--ok)}
+.grp{border-top:1px dashed var(--line);padding-top:6px;margin-top:6px}
+.grp .gt{font-size:11.5px;color:var(--mute);text-transform:uppercase;letter-spacing:.5px;margin-bottom:2px}
+#readTable{max-height:150px;overflow:auto;font-size:12.5px}
+#readTable table td,#readTable table th{padding:2px 6px}
+.askread{border:2px solid var(--accent);border-radius:8px;padding:8px;background:#f2fafc;animation:pulse 1.2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 4px rgba(15,110,140,.18)}}
+.shake{animation:shake .45s}
+@keyframes shake{20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+.slider{width:100%}
+.go{box-shadow:0 0 0 3px #5fc3df!important;border-color:var(--accent)!important;animation:goPulse 1.1s infinite}
+@keyframes goPulse{50%{box-shadow:0 0 0 6px rgba(95,195,223,.35)}}
+.how{font-weight:400;margin-top:4px;font-size:13px;color:var(--ink2)}
+.gauge{display:grid;grid-template-columns:118px 1fr 92px;align-items:center;gap:8px;font-size:12.5px;margin:4px 0}
+.gbar{position:relative;height:14px;background:#eceae4;border:1px solid #cfcabd;border-radius:7px;overflow:hidden}
+.gband{position:absolute;top:0;bottom:0;background:rgba(46,125,50,.28);border-left:2px solid #2e7d32;border-right:2px solid #2e7d32}
+.gfill{position:absolute;left:0;top:3px;bottom:3px;width:0;background:#3d8fd6;border-radius:4px}
+.mystery{background:#2b2140;color:#efe7ff;border-radius:8px;padding:8px 10px;font-size:13px;margin-bottom:8px}
+
+/* ---------- DATA ---------- */
+.dgrid{display:grid;grid-template-columns:330px 1fr;gap:16px;align-items:start}
+#dataTbl input{width:78px;padding:2px 5px;font-family:var(--mono);font-size:13px}
+#dataTbl td,#dataTbl th{padding:3px 5px}
+#dataTbl tr.ex td{opacity:.45}
+.res .big{font-family:var(--mono);font-size:24px;font-weight:600;color:var(--accent2)}
+.steps2 div{font-family:var(--mono);font-size:13px;padding:2px 0}
+textarea{width:100%;font-family:var(--mono);font-size:12.5px;border:1px solid #b9b4a8;border-radius:6px;padding:6px}
+.diag li{margin:3px 0}
+
+/* ---------- TROUBLE ---------- */
+.tcard{background:var(--card);border:1px solid var(--line);border-radius:10px;margin:8px 0;overflow:hidden}
+.tcard summary{cursor:pointer;padding:10px 14px;font-weight:600;list-style:none;display:flex;gap:10px;align-items:center}
+.tcard summary::-webkit-details-marker{display:none}
+.tcard summary .sym{flex:1}
+.tcard[open] summary{background:#f3f1ec;border-bottom:1px solid var(--line)}
+.tcard .tb{padding:8px 16px 12px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;font-size:14px}
+.tcard .tb h5{margin:4px 0;font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:var(--mute)}
+.tcard ul{margin:0;padding-left:18px}
+.shape{display:flex;gap:12px;flex-wrap:wrap}
+.shape figure{margin:0;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px;width:250px}
+.shape figcaption{font-size:13px;margin-top:4px}
+body.zh .en{display:none!important}body:not(.zh) .zh{display:none!important}
+.langbtn{margin-left:auto;background:#35435a;color:#fff;border:1px solid #5fc3df;border-radius:14px;padding:3px 14px;cursor:pointer;font-weight:600;font-size:13px}
+.langbtn:hover{background:#5fc3df;color:var(--ink)}
+.toc{display:flex;gap:10px;flex-wrap:wrap;margin:4px 0 6px}.toc a{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:4px 14px;color:var(--accent2);text-decoration:none;font-weight:600;font-size:14px}
+h2.sec{border-bottom:2px solid var(--accent);padding-bottom:4px;margin-top:30px;scroll-margin-top:110px}
+p.lead{font-size:15.5px;color:var(--ink2)}
+.cap{font-size:13px;color:var(--ink2);margin:6px 0 0}
+.hleg{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12.5px;margin-top:6px}.hleg span{display:inline-flex;align-items:center;gap:6px}.hleg i{display:inline-block;width:16px;height:4px;border-radius:2px}
+ol.steps1{padding-left:22px;margin:0}ol.steps1 li{margin:0 0 10px}
+.ksrow{display:grid;grid-template-columns:120px 1fr 92px;gap:8px;align-items:center;font-size:13px;margin:3px 0}
+.ksbar{height:12px;background:linear-gradient(90deg,#a9d0f2,#0f6e8c);border-radius:6px}
+table.gl td,table.gl th{text-align:left!important}
+footer{font-size:12px;color:var(--mute);text-align:center;padding:10px}
+@media (max-width:900px){.grid2,.grid3,.dgrid{grid-template-columns:1fr}.tcard .tb{grid-template-columns:1fr}}
+@media print{header nav,.btn{display:none}.tab{display:block!important;page-break-after:always}}
+</style>
+</head>
+<body>
+<header>
+  <div class="hrow"><h1><span class="en">Mini Disk Infiltrometer — Interactive Trainer</span><span class="zh">微型圆盘入渗仪 — 交互式培训</span></h1>
+  <span class="sub"><span class="en">Tension infiltrometer · unsaturated hydraulic conductivity K(h) · Zhang (1997) method</span><span class="zh">张力入渗仪 · 非饱和导水率 K(h) · Zhang (1997) 方法</span></span></div>
+  <nav id="nav">
+    <button data-tab="theory" class="on"><span class="num">1</span><span class="en">Theory</span><span class="zh">理论</span></button>
+    <button data-tab="operate"><span class="num">2</span><span class="en">Use the infiltrometer</span><span class="zh">仪器操作</span></button>
+    <button data-tab="data"><span class="num">3</span><span class="en">Data processing</span><span class="zh">数据处理</span></button>
+    <button data-tab="trouble"><span class="num">4</span><span class="en">Troubleshooting</span><span class="zh">故障排查</span></button>
+    <button data-tab="ref"><span class="num">R</span><span class="en">Reference</span><span class="zh">参考资料</span></button>
+  </nav>
+</header>
+<main>
+
+<!-- ======================= 1. THEORY ======================= -->
+<section class="tab on" id="tab-theory"><div class="doc">
+<h2><span class="en">1 · Theory of hydraulic conductivity</span><span class="zh">1 · 导水率（水力传导系数）理论</span></h2>
+<div class="toc">
+  <a href="#t11"><span class="en">1.1 Foundations: start here</span><span class="zh">1.1 基础知识（从这里开始）</span></a>
+  <a href="#t12"><span class="en">1.2 Advanced theory</span><span class="zh">1.2 进阶理论</span></a>
+</div>
+
+<!-- ================= 1.1 FOUNDATIONS ================= -->
+<h2 id="t11" class="sec"><span class="en">1.1 Foundations</span><span class="zh">1.1 基础知识</span></h2>
+<p class="en lead">No soil-science background is needed. This part explains what the Mini Disk Infiltrometer measures, why it matters and how it works, mostly in words and pictures. All equations are kept for section 1.2.</p>
+<p class="zh lead">本部分不需要土壤学背景，主要用文字和图示说明微型圆盘入渗仪（Mini Disk Infiltrometer）测什么、为什么重要、如何工作。所有公式推导放在 1.2 节。</p>
+
+<!-- A. soil -->
+<h3><span class="en">A. Soil is a sponge of grains and pores</span><span class="zh">A. 土壤：由颗粒和孔隙组成的“海绵”</span></h3>
+<div class="grid2">
+<div>
+<p class="en">Soil is mineral grains (sand, silt and clay particles) packed together, with <b>pores</b> (empty spaces) between them. In most soils the pores take up roughly <b>35–55 %</b> of the volume. The pores hold <b>water</b> and <b>air</b>, and water moves through the soil by flowing through these connected pores.</p>
+<p class="zh">土壤由矿物颗粒（砂粒、粉粒、黏粒）堆积而成，颗粒之间是<b>孔隙</b>。多数土壤中孔隙约占体积的 <b>35–55 %</b>。孔隙里装着<b>水</b>和<b>空气</b>，水在土壤中的流动就是沿着这些相互连通的孔隙进行的。</p>
+<ul class="en"><li><b>Sand</b>: large grains and large pores. Water moves fast.</li><li><b>Clay</b>: tiny particles and very small pores. Water moves slowly, even though clay can hold a lot of water.</li><li><b>Loam</b>: a mixture of sand, silt and clay, in between.</li></ul>
+<ul class="zh"><li><b>砂土</b>：颗粒大、孔隙大，水流动快。</li><li><b>黏土</b>：颗粒极细、孔隙极小，虽然能蓄很多水，但水流动很慢。</li><li><b>壤土</b>：砂、粉、黏混合，介于两者之间。</li></ul>
+</div>
+<div class="card" style="margin-top:0"><svg id="soilSvg" viewBox="0 0 520 250" style="width:100%;height:auto"></svg>
+<p class="cap en">Same grains, two states. Left: every pore is full of water (<b>saturated</b>). Right: air has entered the large pores, and water remains only as films and in the narrow gaps (<b>unsaturated</b>).</p>
+<p class="cap zh">同样的颗粒，两种状态。左：所有孔隙充满水（<b>饱和</b>）。右：空气进入大孔隙，水只以薄膜形式留在颗粒表面和窄缝中（<b>非饱和</b>）。</p></div>
+</div>
+
+<!-- B. infiltration -->
+<h3><span class="en">B. Infiltration: water entering the ground</span><span class="zh">B. 入渗：水进入地面的过程</span></h3>
+<p class="en"><b>Infiltration</b> is water soaking into the soil surface, from rain, irrigation or a stormwater basin. We describe it the same way as rainfall: as a depth of water per unit time, usually <b>mm per hour (mm/h)</b>. If rain falls faster than the soil can take it in, the extra water ponds and runs off, which can cause flooding and erosion. Knowing how fast a soil can absorb water helps with drainage, irrigation, erosion control and stormwater (WSUD) design.</p>
+<p class="zh"><b>入渗</b>是指雨水、灌溉水或雨水滞留设施中的水从地表渗入土壤的过程。它的表示方法和降雨强度一样：单位时间内的水深，通常用 <b>mm/h（毫米/小时）</b>。如果降雨速度超过土壤吸水的能力，多余的水就会积水并形成地表径流，引起内涝和水土流失。了解土壤吸水的快慢，对排水、灌溉、防侵蚀和雨洪管理（海绵城市 / WSUD）设计都很重要。</p>
+
+<!-- C. K -->
+<h3><span class="en">C. Hydraulic conductivity, K: how easily water passes through</span><span class="zh">C. 导水率 K：水通过土壤的难易程度</span></h3>
+<div class="grid2">
+<div>
+<p class="en"><b>Hydraulic conductivity (K)</b> is a soil property that says how easily water can flow through the soil. Think of pouring water through a coffee filter (high K) and through a layer of wet clay (low K). Wide, well-connected pores give a high K. Narrow, twisted pores give a low K.</p>
+<p class="zh"><b>导水率（水力传导系数，K）</b>是描述水在土壤中流动难易程度的土壤性质。可以想象把水倒进咖啡滤纸（K 大）和倒在一层湿黏土上（K 小）。孔隙宽而连通，K 就大；孔隙细而曲折，K 就小。</p>
+<p class="en">K has units of speed. This trainer uses <b>mm/h</b>, with <b>cm/s</b> (the unit in the METER manual and spreadsheet) in brackets: 1 cm/s = 36 000 mm/h. K varies enormously between soils, over many orders of magnitude, which is why it is often plotted on a logarithmic scale.</p>
+<p class="zh">K 的单位是速度。本教程主要用 <b>mm/h</b>，括号中给出 <b>cm/s</b>（METER 手册和表格使用的单位）：1 cm/s = 36 000 mm/h。不同土壤的 K 相差极大（可达好几个数量级），所以常用对数坐标表示。</p>
+</div>
+<div class="card" style="margin-top:0">
+<h4 style="margin-top:0"><span class="en">Typical saturated K by soil texture</span><span class="zh">各质地土壤的典型饱和导水率</span></h4>
+<div id="ksBars"></div>
+<p class="cap en">Class averages from Carsel &amp; Parrish (1988), log scale. Real soils can be 10–100× higher or lower, because of structure, compaction, roots and worm holes. For comparison, a heavy downpour can exceed 25 mm/h.</p>
+<p class="cap zh">数据为 Carsel &amp; Parrish (1988) 的质地类别平均值，对数刻度。由于结构、压实、根系和蚯蚓孔等因素，实际土壤可能高或低 10–100 倍。作为对比，一场暴雨的雨强可超过 25 mm/h。</p>
+</div>
+</div>
+
+<!-- D. wet vs dry -->
+<h3><span class="en">D. Wet soil conducts better than dry soil</span><span class="zh">D. 湿土比干土更容易导水</span></h3>
+<p class="en">When <b>all</b> pores are full of water the soil is <b>saturated</b>, and K is at its maximum, called <b>K<sub>s</sub></b> (saturated hydraulic conductivity). As the soil dries, air enters the <b>largest pores first</b>. Water then has to travel through the remaining smaller, more twisted paths, so K falls, often by 10 to 1000 times. This lower value is the <b>unsaturated hydraulic conductivity</b>. It depends on how wet the soil is, so we write it <b>K(h)</b>; the next section explains <i>h</i>.</p>
+<p class="zh">当<b>所有</b>孔隙都充满水时，土壤处于<b>饱和</b>状态，K 达到最大值，称为<b>饱和导水率 K<sub>s</sub></b>。土壤变干时，空气<b>最先进入最大的孔隙</b>，水只能沿着剩下更细、更曲折的通道流动，于是 K 下降，常常降低 10–1000 倍。这时的 K 称为<b>非饱和导水率</b>。它取决于土壤的湿润程度，记作 <b>K(h)</b>（<i>h</i> 的含义见下一节）。</p>
+
+<div class="grid2">
+<div>
+<p class="en"><b>Why the large pores matter so much.</b> The flow through one pore grows with the <b>fourth power</b> of its radius (Poiseuille's law for flow in a narrow tube):</p>
+<p class="zh"><b>为什么大孔隙这么重要？</b>单个孔隙的过流能力与其半径的<b>四次方</b>成正比（细管流动的泊肃叶定律）：</p>
+<ul class="en"><li>Halve the radius and that pore carries only <b>1/16</b> of the water.</li><li>Shrink it to 1/10 and it carries <b>1/10 000</b>.</li><li>So the few large pores carry most of the flow. When they empty first, K collapses even though plenty of water is still held in the small pores.</li><li>The remaining paths are also fewer, thinner and more twisted, and some are cut off completely.</li></ul>
+<ul class="zh"><li>半径减半，该孔隙的过流量只剩 <b>1/16</b>。</li><li>半径缩小到 1/10，过流量只剩 <b>1/10 000</b>。</li><li>所以少量大孔隙承担了大部分水流。它们最先排空，即使小孔隙里还存着不少水，K 也会急剧下降。</li><li>剩下的通道数量更少、更细、更曲折，有些甚至完全断开。</li></ul>
+</div>
+<div class="note" style="margin-top:0"><span class="en"><b>Don't confuse “dry soil soaks up water fast” with “high K”.</b> When dry soil first touches water it absorbs quickly because its suction is strong; that is <b>sorptivity S</b>. <b>K</b> describes how easily water passes <i>through</i> the soil, and K is low when the soil is dry. The Zhang equation in tab 3 separates the two: the C₂√t term is the early capillary uptake, and the C₁t term is the steady, K-controlled part.</span><span class="zh"><b>不要把“干土吸水快”和“K 大”混为一谈。</b>干土刚接触水时吸得快，是因为吸力大，对应的是<b>吸渗率 S</b>；而 <b>K</b> 描述水<i>穿过</i>土壤的难易程度，干土的 K 很低。第 3 页的 Zhang 公式把两者分开：C₂√t 项代表初期毛细吸水，C₁t 项代表由 K 控制的稳定入渗。</span></div>
+</div>
+
+<!-- E. suction -->
+<h3><span class="en">E. What does “suction” mean?</span><span class="zh">E. 什么是“吸力”？</span></h3>
+<div class="grid2">
+<div>
+<p class="en">Dip the corner of a paper towel in water and the water climbs up the towel. Narrow gaps <b>pull</b> water in by <b>capillary action</b> (surface tension), and the narrower the gap, the harder the pull. Dry soil does the same: it sucks water into its pores.</p>
+<p class="zh">把纸巾一角浸入水中，水会沿着纸巾往上爬。这是<b>毛细作用</b>（表面张力）：细小的缝隙会把水“<b>吸</b>”进去，缝越细，吸力越大。干土也一样，会把水吸进孔隙。</p>
+<p class="en">Soil scientists measure this pull as a <b>height of water in centimetres</b>. A suction of <b>2 cm</b> means the water is held as firmly as if it were hanging 2 cm below a free water surface, like water held up in a straw by your finger. Because the water is pulled rather than pushed, the pressure is written as a negative number: <b>h = −2 cm</b>. <i>h</i> is called the <b>pressure head</b> (or matric head).</p>
+<p class="zh">土壤学用<b>水柱高度（厘米）</b>来表示这种吸力。<b>2 cm 吸力</b>的意思是：水被“拉住”的程度，相当于它悬挂在自由水面以下 2 cm 处（就像用手指堵住吸管口，水被吊在吸管里）。因为水是被“拉”而不是被“压”，压力用负数表示：<b>h = −2 cm</b>。<i>h</i> 称为<b>压力水头</b>（或基质水头）。</p>
+</div>
+<div class="card" style="margin-top:0">
+<h4 style="margin-top:0"><span class="en">Try it: which pores stay full at a given suction?</span><span class="zh">动手试：某个吸力下，哪些孔隙仍然充满水？</span></h4>
+<label class="inl"><span class="en">Suction</span><span class="zh">吸力</span> <input type="range" id="poreH" min="0.5" max="7" step="0.5" value="2" style="width:170px"> <b class="mono" id="poreHv">2.0 cm</b></label>
+<svg id="poreSvg" viewBox="0 0 470 210" style="width:100%;height:auto;margin-top:6px"></svg>
+<div class="kv"><b><span class="en">Widest pore still full</span><span class="zh">仍充满水的最大孔隙</span></b><span class="mono" id="poreD"></span></div>
+<p class="cap en">Each tube is a pore of a different width. Under suction, a pore stays water-filled only if its capillary pull is stronger than the suction. Wide pores empty first. (Largest full pore radius ≈ 0.149 / h, in cm.)</p>
+<p class="cap zh">每根管代表一个不同宽度的孔隙。在吸力作用下，只有毛细吸力大于外加吸力的孔隙才能保持充水，宽孔隙最先排空。（仍充水的最大孔隙半径 ≈ 0.149 / h，单位 cm。）</p>
+</div>
+</div>
+
+<!-- F. why tension -->
+<h3><span class="en">F. Why measure under a small suction?</span><span class="zh">F. 为什么要在小吸力下测量？</span></h3>
+<p class="en">Soil also has <b>macropores</b>: cracks, old root channels and worm holes, often several millimetres wide. When water is <i>ponded</i> on the surface they can carry most of the flow. They are very patchy, though: one spot may hit a worm hole and the next spot 10 cm away may not. Results then jump around and are hard to interpret <span class="src man">Manual §3.3</span>.</p>
+<p class="zh">土壤中还有<b>大孔隙</b>：裂缝、腐烂根系留下的孔道、蚯蚓洞等，宽度常达数毫米。地表<i>积水</i>时，大部分水可能都从这些通道流走。但它们分布极不均匀：这一点正好碰到蚯蚓洞，相隔 10 cm 的另一点可能就没有，测量结果因此忽大忽小，难以解释 <span class="src man">手册 §3.3</span>。</p>
+<p class="en">The Mini Disk supplies water under a small suction, usually <b>2 cm</b>. At 2 cm, pores wider than about <b>1.5 mm</b> cannot fill, so the macropores are switched off and the instrument measures the <b>soil matrix</b>: the fine network of pores between the grains. The result is more repeatable from spot to spot. It also describes the soil just below saturation, which is the state that controls how rain soaks in.</p>
+<p class="zh">微型圆盘入渗仪在一个小吸力（通常为 <b>2 cm</b>）下供水。在 2 cm 吸力下，宽度大于约 <b>1.5 mm</b> 的孔隙无法充水，相当于把大孔隙“关掉”，仪器测得的是<b>土壤基质</b>（颗粒之间的细小孔隙网络）的导水率。这样的结果点与点之间重复性更好，而且代表接近饱和状态下的土壤，这正是控制降雨入渗的状态。</p>
+<div class="note blue"><span class="en"><b>Rule of thumb</b> <span class="src man">Manual §2.2</span>: 2 cm suits most soils. For sand use more suction (up to 6 cm), or water rushes in too fast to read. For compact clay use 0.5 cm, or almost nothing goes in. Always report the suction with the result, for example “K(−2 cm) = 12 mm/h”.</span><span class="zh"><b>经验规则</b> <span class="src man">手册 §2.2</span>：大多数土壤用 2 cm。砂土用更大的吸力（最高 6 cm），否则水渗得太快来不及读数；密实黏土用 0.5 cm，否则几乎渗不进去。报告结果时务必注明吸力，例如“K(−2 cm) = 12 mm/h”。</span></div>
+
+<!-- G. instrument -->
+<h3><span class="en">G. How the Mini Disk Infiltrometer works</span><span class="zh">G. 微型圆盘入渗仪的工作原理</span></h3>
+<div class="grid2">
+<div class="card" style="margin-top:0"><svg id="mdSvg" viewBox="0 0 440 440" style="width:100%;height:auto"></svg></div>
+<div>
+<ol class="steps1">
+<li><span class="en"><b>Two chambers of water.</b> The <b>upper (Mariotte) chamber</b> controls the suction. The <b>lower chamber (reservoir)</b> is the water supply and is marked in mL like a measuring cylinder.</span><span class="zh"><b>上下两个水室。</b><b>上室（马里奥特室）</b>控制吸力；<b>下室（储水室）</b>是供水源，像量筒一样刻有 mL 刻度。</span></li>
+<li><span class="en"><b>Suction is set by a tube.</b> The <b>suction control tube</b> dips into the upper chamber. How deep its tip sits below the water surface, read off the tube's marks, <i>is</i> the suction in cm.</span><span class="zh"><b>用一根管设定吸力。</b><b>吸力控制管</b>插入上室的水中，管口在水面以下的深度（看管上的刻度）<i>就是</i>吸力（cm）。</span></li>
+<li><span class="en"><b>Water leaves through a porous steel disk.</b> The sintered stainless-steel disk (4.5 cm across) holds water in when the instrument is held in the air. Once the disk touches soil, the soil pulls water out.</span><span class="zh"><b>水从多孔钢盘流出。</b>烧结不锈钢多孔盘（直径 4.5 cm）在空气中不会漏水；一旦接触土壤，土壤就把水吸出来。</span></li>
+<li><span class="en"><b>Air bubbles replace the water.</b> Each bit of water that leaves is replaced by air bubbling in through the tubes. This keeps the suction at the disk constant while the reservoir level falls.</span><span class="zh"><b>气泡补充流出的水。</b>每流出一点水，就有空气通过管路以气泡形式补进来，这样储水室水位下降时，盘面吸力始终保持不变。</span></li>
+<li><span class="en"><b>You read the volume over time.</b> Every 30 s (or whatever interval suits the soil) you write down the reservoir reading. That is the whole field measurement: no electronics.</span><span class="zh"><b>按时间读体积。</b>每隔一定时间（如 30 s，视土壤而定）记录储水室读数。野外测量就这么简单，没有任何电子元件。</span></li>
+</ol>
+</div>
+</div>
+
+<!-- H. from readings to K -->
+<h3><span class="en">H. From readings to K: the idea</span><span class="zh">H. 从读数到 K：基本思路</span></h3>
+<div class="grid2">
+<div>
+<p class="en"><b>Step 1: turn volume into depth.</b> The water that left the reservoir spread over the disk's contact area (15.9 cm²). Dividing gives the <b>cumulative infiltration</b> <i>I</i>, the depth of water that has soaked in so far:</p>
+<p class="zh"><b>第 1 步：把体积换算成深度。</b>从储水室流出的水分布在盘的接触面积（15.9 cm²）上，相除得到<b>累积入渗量</b> <i>I</i>，即到目前为止渗入的水深：</p>
+<div class="eq">I (cm) = <span class="frac"><span><span class="en">volume infiltrated</span><span class="zh">入渗体积</span> (mL)</span><span>15.9 cm²</span></span><span class="tag"><span class="en">formula 1</span><span class="zh">公式 1</span></span></div>
+<p class="en">Example: the reading falls from 95 mL to 67 mL, so 28 mL ÷ 15.9 cm² = <b>1.76 cm</b> of water has gone in.</p>
+<p class="zh">例：读数从 95 mL 降到 67 mL，则 28 mL ÷ 15.9 cm² = <b>1.76 cm</b> 水深已渗入土壤。</p>
+<p class="en"><b>Step 2: read K from the shape of the curve.</b> At the start the dry soil sucks water in quickly (capillary pull). Later the rate settles to a steadier value, set mainly by K and gravity. Fitting a curve to <i>I</i> against time separates the two effects. The part that grows steadily with time, C₁, divided by a soil factor A, gives K:</p>
+<p class="zh"><b>第 2 步：从曲线形状求 K。</b>开始时干土靠毛细吸力快速吸水，之后入渗速率逐渐趋于稳定，主要由 K 和重力决定。对 <i>I</i>–时间数据拟合曲线，可以把这两种作用分开：随时间稳定增长的部分（系数 C₁）除以一个土壤系数 A，就得到 K：</p>
+<div class="eq">K = <span class="frac"><span>C₁</span><span>A</span></span><span class="tag"><span class="en">formula 2</span><span class="zh">公式 2</span></span></div>
+<p class="en">A depends on the soil texture, the suction and the disk size, and is looked up from a table. Tab 3 does all of this for you, and section 1.2 explains the details.</p>
+<p class="zh">A 取决于土壤质地、吸力和盘的尺寸，可查表得到。第 3 页会自动完成全部计算，细节见 1.2 节。</p>
+</div>
+<div class="card" style="margin-top:0">
+<div class="chartwrap" style="height:260px"><canvas id="exChart"></canvas></div>
+<p class="cap en">Manual Table 1 sample data. Infiltration is fast at first (dry soil absorbing water), then becomes steadier. In this example K ≈ 12 mm/h (3.4×10⁻⁴ cm/s) for a silt loam at 2 cm suction.</p>
+<p class="cap zh">手册表 1 的示例数据：开始入渗快（干土吸水），随后趋于稳定。本例为粉质壤土、2 cm 吸力，K ≈ 12 mm/h（3.4×10⁻⁴ cm/s）。</p>
+</div>
+</div>
+
+<!-- I. glossary -->
+<h3><span class="en">I. Key terms</span><span class="zh">I. 关键术语</span></h3>
+<table class="t gl">
+<tr><th><span class="en">Term</span><span class="zh">英文术语</span></th><th>中文</th><th><span class="en">Meaning</span><span class="zh">含义</span></th></tr>
+<tr><td>Infiltration</td><td>入渗</td><td><span class="en">Water entering the soil surface.</span><span class="zh">水从地表进入土壤。</span></td></tr>
+<tr><td>Cumulative infiltration, I</td><td>累积入渗量</td><td><span class="en">Total depth of water that has entered so far (cm).</span><span class="zh">到某时刻为止渗入的总水深（cm）。</span></td></tr>
+<tr><td>Hydraulic conductivity, K</td><td>导水率 / 水力传导系数</td><td><span class="en">How easily water flows through soil (mm/h or cm/s).</span><span class="zh">水在土壤中流动的难易程度（mm/h 或 cm/s）。</span></td></tr>
+<tr><td>Saturated K, K<sub>s</sub></td><td>饱和导水率</td><td><span class="en">K when every pore is full of water (its maximum).</span><span class="zh">所有孔隙充满水时的 K（最大值）。</span></td></tr>
+<tr><td>Unsaturated K, K(h)</td><td>非饱和导水率</td><td><span class="en">K when some pores contain air. It depends on suction.</span><span class="zh">部分孔隙含气时的 K，随吸力变化。</span></td></tr>
+<tr><td>Suction / tension</td><td>吸力 / 张力</td><td><span class="en">How strongly water is held by the soil, in cm of water.</span><span class="zh">土壤对水的“拉力”，用 cm 水柱表示。</span></td></tr>
+<tr><td>Pressure head, h</td><td>压力水头</td><td><span class="en">Suction written as a negative number (−2 cm).</span><span class="zh">吸力用负数表示（如 −2 cm）。</span></td></tr>
+<tr><td>Macropores</td><td>大孔隙</td><td><span class="en">Cracks, root channels and worm holes (&gt; ~1 mm).</span><span class="zh">裂缝、根孔、蚯蚓洞等（大于约 1 mm）。</span></td></tr>
+<tr><td>Soil matrix</td><td>土壤基质</td><td><span class="en">The fine pore network between the grains.</span><span class="zh">颗粒间的细小孔隙网络。</span></td></tr>
+<tr><td>Sorptivity, S</td><td>吸渗率</td><td><span class="en">How strongly dry soil soaks up water at the start.</span><span class="zh">干土初期吸水能力的强弱。</span></td></tr>
+<tr><td>Mariotte bottle</td><td>马里奥特瓶</td><td><span class="en">A sealed water supply that keeps a constant pressure.</span><span class="zh">能保持恒定压力的密封供水装置。</span></td></tr>
+<tr><td>Soil texture</td><td>土壤质地</td><td><span class="en">The sand / silt / clay mix (12 USDA classes).</span><span class="zh">砂、粉、黏的组成比例（USDA 12 类）。</span></td></tr>
+</table>
+<div class="note blue"><span class="en"><b>Key takeaways.</b> ① K measures how easily water moves through soil. ② It is highest when the soil is saturated and falls as the soil dries. ③ The Mini Disk measures K at a small suction (usually 2 cm), which excludes patchy macropores. ④ You record volume against time, convert it to depth (÷ 15.9 cm²), and the curve gives K = C₁/A.</span><span class="zh"><b>要点回顾。</b>① K 表示水在土壤中流动的难易程度；② 土壤饱和时 K 最大，变干时 K 下降；③ 微型圆盘入渗仪在小吸力（通常 2 cm）下测 K，排除分布不均的大孔隙；④ 记录体积随时间的变化，换算成水深（÷ 15.9 cm²），由曲线求得 K = C₁/A。</span></div>
+
+<!-- ================= 1.2 ADVANCED ================= -->
+<h2 id="t12" class="sec"><span class="en">1.2 Advanced theory</span><span class="zh">1.2 进阶理论</span></h2>
+<p class="en lead">For readers comfortable with calculus and log plots. This section gives the equations behind the METER spreadsheet and the limits of the method.</p>
+<p class="zh lead">适合熟悉微积分和对数图的读者。本节给出 METER 表格背后的公式和方法的适用范围。</p>
+
+<h3><span class="en">1.2.1 Darcy–Buckingham law</span><span class="zh">1.2.1 达西–白金汉定律</span></h3>
+<div class="eq"><i class="v">q</i> = −<i class="v">K</i>(<i class="v">h</i>) · <span class="frac"><span>∂<i class="v">H</i></span><span>∂<i class="v">z</i></span></span>,&nbsp;&nbsp; <i class="v">H</i> = <i class="v">h</i> + <i class="v">z</i></div>
+<p class="en"><i>q</i> is the water flux (cm s⁻¹), <i>H</i> the total hydraulic head, <i>h</i> the pressure (matric) head (negative when unsaturated) and <i>z</i> the elevation. In saturated soil K = K<sub>s</sub> is a constant (Darcy's law). Buckingham extended the law to unsaturated soil by letting K depend on <i>h</i>.</p>
+<p class="zh"><i>q</i> 为水通量（cm s⁻¹），<i>H</i> 为总水头，<i>h</i> 为压力（基质）水头（非饱和时为负），<i>z</i> 为位置水头。饱和土中 K = K<sub>s</sub> 为常数（达西定律）；白金汉（Buckingham）将其推广到非饱和土，令 K 随 <i>h</i> 变化。</p>
+
+<h3><span class="en">1.2.2 The van Genuchten–Mualem model of K(h)</span><span class="zh">1.2.2 K(h) 的 van Genuchten–Mualem 模型</span></h3>
+<div class="eq"><i class="v">S</i><sub>e</sub> = [1 + (α|<i class="v">h</i>|)<sup><i class="v">n</i></sup>]<sup>−<i class="v">m</i></sup>, &nbsp;<i class="v">m</i> = 1 − 1/<i class="v">n</i>&nbsp;&nbsp;&nbsp;&nbsp; <i class="v">K</i>(<i class="v">h</i>) = <i class="v">K</i><sub>s</sub> <i class="v">S</i><sub>e</sub><sup>½</sup> [1 − (1 − <i class="v">S</i><sub>e</sub><sup>1/<i class="v">m</i></sup>)<sup><i class="v">m</i></sup>]²</div>
+<p class="en"><i>S</i><sub>e</sub> is the effective saturation (0–1). α (cm⁻¹) relates to the inverse of the air-entry suction, so a larger α means larger pores. <i>n</i> describes the spread of pore sizes, with a larger <i>n</i> meaning more uniform pores. The Mini Disk analysis uses α and <i>n</i> for the 12 USDA texture classes from Carsel &amp; Parrish (1988) <span class="src man">Manual Table 2</span>.</p>
+<p class="zh"><i>S</i><sub>e</sub> 为有效饱和度（0–1）。α（cm⁻¹）与进气吸力的倒数有关，α 越大孔隙越大；<i>n</i> 反映孔径分布的宽窄，<i>n</i> 越大孔径越均匀。微型圆盘的数据处理采用 Carsel &amp; Parrish (1988) 给出的 USDA 12 类质地的 α 和 <i>n</i> <span class="src man">手册表 2</span>。</p>
+<div class="card">
+<div class="btnrow" style="align-items:center"><b style="font-size:14px"><span class="en">Compare textures:</span><span class="zh">比较不同质地：</span></b></div>
+<div id="khPick" class="btnrow"></div>
+<div class="chartwrap" style="height:330px"><canvas id="khChart"></canvas></div>
+<div id="khLeg" class="hleg"></div>
+<p class="cap en">Shaded band: the Mini Disk working range, 0.5–7 cm. Coarse soils such as sand lose conductivity quickly as suction rises because their large pores drain at small suctions; fine soils change little over the same range. <b>Note on the clay curves:</b> when <i>n</i> is close to 1 (clay, silty clay: <i>n</i> = 1.09), the Mualem form drops sharply just below saturation, so the curve starts well below its listed K<sub>s</sub>. This is a known weakness of the model, and part of why Dohnal et al. (2010) proposed a correction (1.2.5).</p>
+<p class="cap zh">阴影区：微型圆盘的工作范围 0.5–7 cm。砂土等粗质土随吸力增大导水率下降很快，因为大孔隙在小吸力下就排空；细质土在同一范围内变化不大。<b>关于黏土曲线：</b>当 <i>n</i> 接近 1（黏土、粉质黏土 <i>n</i> = 1.09）时，Mualem 模型在接近饱和处急剧下降，因此曲线起点明显低于所列 K<sub>s</sub>。这是该模型的已知缺陷，也是 Dohnal 等 (2010) 提出修正（1.2.5）的原因之一。</p>
+</div>
+
+<h3><span class="en">1.2.3 Infiltration from a disk: sorptivity and the Zhang (1997) method</span><span class="zh">1.2.3 圆盘入渗：吸渗率与 Zhang (1997) 方法</span></h3>
+<p class="en">At early times infiltration is dominated by capillarity and follows Philip's <i>I</i> ≈ <i>S</i>√<i>t</i>, where <i>S</i> is the sorptivity (cm s⁻½). Later, gravity and lateral (three-dimensional) spreading under the small disk add a term that grows linearly with time. Zhang (1997) fitted both with</p>
+<p class="zh">入渗初期以毛细作用为主，符合 Philip 公式 <i>I</i> ≈ <i>S</i>√<i>t</i>，<i>S</i> 为吸渗率（cm s⁻½）。之后重力以及小圆盘下的侧向（三维）扩散带来一个随时间线性增长的项。Zhang (1997) 用下式同时描述两者：</p>
+<div class="eq"><i class="v">I</i> = <i class="v">C</i><sub>1</sub> <i class="v">t</i> + <i class="v">C</i><sub>2</sub> √<i class="v">t</i>&nbsp;&nbsp;&nbsp;&nbsp; <i class="v">K</i> = <span class="frac"><span><i class="v">C</i><sub>1</sub></span><span><i class="v">A</i></span></span><span class="tag">Zhang (1997); <span class="en">Manual Eq. 5</span><span class="zh">手册式 5</span></span></div>
+<div class="eq"><i class="v">A</i> = <span class="frac"><span>11.65 (<i class="v">n</i><sup>0.1</sup> − 1) exp[ <b>2.92</b>(<i class="v">n</i> − 1.9) α <i class="v">h</i><sub>0</sub> ]</span><span>(α <i class="v">r</i><sub>0</sub>)<sup>0.91</sup></span></span>&nbsp; <span class="en">for</span><span class="zh">当</span> <i class="v">n</i> ≥ 1.9;&nbsp; <span class="en">use <b>7.5</b> instead of 2.92 when</span><span class="zh">当</span> <i class="v">n</i> &lt; 1.9<span class="zh"> 时以 <b>7.5</b> 代替 2.92</span><span class="tag"><span class="en">Manual Eq. 6–7</span><span class="zh">手册式 6–7</span></span></div>
+<p class="en"><i>t</i> is time (s), <i>r</i><sub>0</sub> = 2.25 cm the disk radius, and <i>h</i><sub>0</sub> the suction at the disk, entered as a <b>negative</b> number (−0.5 to −7 cm). C₁ (cm s⁻¹) is tied to K; C₂ (cm s⁻½) is tied to sorptivity (Zhang relates it to S through a second factor, A₂). In the spreadsheet the fit is done on a plot of <i>I</i> against x = √<i>t</i>, so C₁ is the coefficient of x² and the intercept is forced to zero.</p>
+<p class="zh"><i>t</i> 为时间（s），<i>r</i><sub>0</sub> = 2.25 cm 为圆盘半径，<i>h</i><sub>0</sub> 为盘面吸力，以<b>负数</b>代入（−0.5 至 −7 cm）。C₁（cm s⁻¹）与 K 相关；C₂（cm s⁻½）与吸渗率相关（Zhang 通过另一系数 A₂ 将其与 S 联系）。表格中是在 <i>I</i>–x（x = √<i>t</i>）图上拟合，所以 C₁ 是 x² 项的系数，截距强制为 0。</p>
+<div class="note"><span class="en"><b>Note on the manual's notation.</b> Manual Eq. 4 prints <i>I = C₁√t + C₂t</i> and says C₁ relates to sorptivity. Eq. 5 and the METER macro, however, compute K from the coefficient of <b><i>t</i></b>; the macro's <span class="mono">LINEST(Infilt, sqrtTime^{1,2}, FALSE)</span> returns exactly that coefficient. This trainer follows Zhang (1997) and the macro.</span><span class="zh"><b>关于手册符号的说明。</b>手册式 4 写作 <i>I = C₁√t + C₂t</i>，并称 C₁ 与吸渗率有关；但式 5 和 METER 宏表都是用 <b><i>t</i></b> 项的系数计算 K（宏中 <span class="mono">LINEST(Infilt, sqrtTime^{1,2}, FALSE)</span> 返回的正是该系数）。本教程采用 Zhang (1997) 和宏表的写法。</span></div>
+<div class="card">
+<h4 style="margin-top:0"><span class="en">Explore A: the soil–suction–disk factor</span><span class="zh">探索 A：土壤–吸力–圆盘系数</span></h4>
+<div class="btnrow"><label class="inl"><span class="en">Texture</span><span class="zh">质地</span> <select id="aSoil"></select></label><label class="inl"><span class="en">Disk radius</span><span class="zh">圆盘半径</span> <select id="aR"><option value="2.25">2.25 cm (Mini Disk)</option><option value="1.6">1.6 cm (Version 1)</option></select></label><span class="mono" id="aVal" style="align-self:center"></span></div>
+<div class="chartwrap" style="height:260px"><canvas id="aChart"></canvas></div>
+<div id="aLeg" class="hleg"></div>
+<p class="cap en">For coarse soils (<i>n</i> ≥ 1.9) A <i>falls</i> as suction rises; for finer soils it <i>rises</i>. Because K = C₁/A, choosing the wrong texture class changes K directly: for the same C₁ at 2 cm, silt loam instead of loamy sand changes K by a factor of about 3.3.</p>
+<p class="cap zh">粗质土（<i>n</i> ≥ 1.9）的 A 随吸力增大而<i>减小</i>，细质土则<i>增大</i>。由于 K = C₁/A，选错质地会直接影响 K：同样的 C₁、2 cm 吸力下，把壤质砂土换成粉质壤土，K 相差约 3.3 倍。</p>
+</div>
+
+<h3><span class="en">1.2.4 How the Mariotte bubble tower fixes the suction</span><span class="zh">1.2.4 马里奥特气泡塔如何固定吸力</span></h3>
+<p class="en">The upper chamber is sealed except for the suction control tube, which is open to the atmosphere at the top. Air can enter only by bubbling out of the tube tip, at depth <i>d</i> below the chamber water surface, so the chamber headspace pressure is p<sub>atm</sub> − ρg<i>d</i>. That air passes down the Mariotte tube and bubbles out near the disk inside the reservoir, so the water at the disk is held at a pressure head of about −<i>d</i>, independent of the reservoir level. Forming a bubble needs a little extra pressure (surface tension). METER sets the Mariotte tube end 6 mm inside the reservoir tube so that these effects cancel and the offset is zero while it bubbles <span class="src man">Manual §2.1 step 7</span>. If the tube tip rises above the chamber water, or the stopper leaks, air bypasses the tower and the suction collapses to about 0 cm (tab 4).</p>
+<p class="zh">上室除吸力控制管外是密封的，控制管顶端通大气。空气只能从管口（位于上室水面以下深度 <i>d</i> 处）以气泡形式进入，因此上室顶部空气压力为 p<sub>atm</sub> − ρg<i>d</i>。这部分空气沿马里奥特管向下，在储水室内靠近圆盘处冒出，所以盘面水的压力水头约为 −<i>d</i>，与储水室水位无关。形成气泡需要少量额外压力（表面张力），METER 将马里奥特管末端设在储水管端部以内 6 mm，使这些影响相互抵消，冒泡时吸力偏差为零 <span class="src man">手册 §2.1 第 7 步</span>。若管口高出上室水面或塞子漏气，空气将绕过气泡塔进入，吸力降至约 0 cm（见第 4 页）。</p>
+
+<h3><span class="en">1.2.5 Soils with a wide pore-size distribution (n &lt; 1.35)</span><span class="zh">1.2.5 孔径分布宽的土壤（n &lt; 1.35）</span></h3>
+<p class="en">For clay loam, silty clay loam, sandy clay, silty clay and clay, Dohnal et al. (2010) showed that the Zhang A-factor gives poor K estimates and proposed <span class="src man">Manual Eq. 9</span>:</p>
+<p class="zh">对于黏壤土、粉质黏壤土、砂质黏土、粉质黏土和黏土，Dohnal 等 (2010) 指出 Zhang 的 A 系数估算效果较差，并提出 <span class="src man">手册式 9</span>：</p>
+<div class="eq"><i class="v">K</i> = <span class="frac"><span><i class="v">C</i><sub>1</sub> (α<i class="v">r</i><sub>0</sub>)<sup>0.6</sup></span><span>11.65 (<i class="v">n</i><sup>0.82</sup> − 1) exp[ 34.65 (<i class="v">n</i> − 1.19) α <i class="v">h</i><sub>0</sub> ]</span></span></div>
+<p class="en">The METER macro does not apply it. Tab 3 shows both values when <i>n</i> &lt; 1.35.</p>
+<p class="zh">METER 宏表未采用此式；当 <i>n</i> &lt; 1.35 时，第 3 页会同时给出两种结果。</p>
+
+<h3><span class="en">1.2.6 Interpreting and reporting K(h)</span><span class="zh">1.2.6 K(h) 的解释与报告</span></h3>
+<div class="grid2">
+<div class="card" style="margin-top:0">
+<ul class="en" style="margin:0;padding-left:18px">
+<li>The result is <b>K(h₀)</b>, the near-saturated <b>matrix</b> conductivity at the suction you set. It is not field-saturated K<sub>s</sub>; for that use a ring infiltrometer or a Guelph permeameter.</li>
+<li>The manual's worked example (silt loam, 2 cm) gives K = 3.53×10⁻⁴ cm/s ≈ 12.7 mm/h <span class="src man">Manual Eq. 8</span>.</li>
+<li>K is approximately log-normally distributed. Take several replicates per site and summarise with the geometric mean <span class="src fp">field practice</span>.</li>
+<li>Report K with its suction, texture class, initial moisture and the method used (Zhang or Dohnal).</li>
+</ul>
+<ul class="zh" style="margin:0;padding-left:18px">
+<li>结果是 <b>K(h₀)</b>，即所设吸力下接近饱和的<b>基质</b>导水率，不是田间饱和导水率 K<sub>s</sub>（后者需用环刀入渗仪或 Guelph 渗透仪测定）。</li>
+<li>手册算例（粉质壤土，2 cm）：K = 3.53×10⁻⁴ cm/s ≈ 12.7 mm/h <span class="src man">手册式 8</span>。</li>
+<li>K 近似服从对数正态分布，每个场地应重复测定多次，并用几何平均值汇总 <span class="src fp">现场经验</span>。</li>
+<li>报告 K 时应注明吸力、质地类别、初始含水状态及计算方法（Zhang 或 Dohnal）。</li>
+</ul>
+</div>
+<div class="card" style="margin-top:0">
+<h4 style="margin-top:0"><span class="en">Unit conversions</span><span class="zh">单位换算</span></h4>
+<table class="t"><tr><th><span class="en">Unit</span><span class="zh">单位</span></th><th><span class="en">Multiply cm/s by</span><span class="zh">cm/s 乘以</span></th><th><span class="en">Manual example</span><span class="zh">手册算例</span></th></tr>
+<tr><td>cm/s</td><td>1</td><td>3.53×10⁻⁴</td></tr>
+<tr><td>m/s</td><td>0.01</td><td>3.53×10⁻⁶</td></tr>
+<tr><td>µm/s</td><td>10 000</td><td>3.53</td></tr>
+<tr><td>mm/h</td><td>36 000</td><td>12.7</td></tr>
+<tr><td>cm/h</td><td>3 600</td><td>1.27</td></tr>
+<tr><td>m/day</td><td>864</td><td>0.305</td></tr></table>
+</div>
+</div>
+</div></section>
+
+
+<!-- ======================= 2. OPERATE ======================= -->
+<section class="tab" id="tab-operate">
+<div id="opStage"><div class="op">
+  <div class="panel" style="padding:8px 10px">
+    <h4><span class="en">Instrument (simulated)</span><span class="zh">仪器（模拟）</span></h4>
+    <svg id="instr" viewBox="0 0 306 640"></svg>
+  </div>
+  <div>
+    <div class="panel">
+      <h4><span class="en">Reservoir scale (magnified)</span><span class="zh">储水室刻度（放大）</span></h4>
+      <svg id="mag" viewBox="0 0 226 300"></svg>
+      <div style="font-size:12px;color:var(--ink2);margin-top:4px"><span class="en">The window follows the water surface. Read where the red eye line crosses the scale, at the <b>bottom of the meniscus</b> (▼). 1 mL graduations.</span><span class="zh">放大窗随水面移动。在红色视线与刻度相交处读数，即<b>弯月面最低点</b>（▼）。刻度间隔 1 mL。</span></div>
+    </div>
+    <div class="panel" style="margin-top:12px">
+      <div class="lbl"><span class="en">Elapsed time</span><span class="zh">已用时间</span></div><div class="live" data-live="clock">00:00</div>
+      <div class="ro">
+        <div><div class="lbl"><span class="en">Next reading</span><span class="zh">下次读数</span></div><div class="live" data-live="next">—</div></div>
+        <div><div class="lbl"><span class="en">Suction set</span><span class="zh">设定吸力</span></div><div class="live" data-live="suct">—</div></div>
+        <div><div class="lbl"><span class="en">Infiltrated (by your readings)</span><span class="zh">已入渗（按你的读数）</span></div><div class="live" data-live="infil">0.0 mL</div></div>
+        <div><div class="lbl"><span class="en">True reading</span><span class="zh">真实读数</span></div><div class="live" data-live="truev">—</div></div>
+      </div>
+      <div class="grp"><div class="gt"><span class="en">Simulation speed (timer only)</span><span class="zh">模拟速度（仅影响计时）</span></div>
+        <div class="btnrow speed" id="speedRow"></div></div>
+    </div>
+  </div>
+  <div>
+    <div class="panel" id="opRight"></div>
+  </div>
+</div></div>
+<p style="font-size:12px;color:var(--mute);max-width:1500px"><span class="en">Simulation for training only, not a calibrated model. Flow is generated with the Zhang equation using Carsel &amp; Parrish class-average properties and a White–Sully sorptivity estimate. A correctly run test therefore "recovers" the textbook K(h) for the chosen texture. Real soils, especially structured or compacted ones, can differ by orders of magnitude.</span><span class="zh">本模拟仅用于培训，并非经过标定的模型。水流由 Zhang 方程生成，采用 Carsel &amp; Parrish 质地类别平均参数和 White–Sully 吸渗率估算，因此正确操作的试验会“还原”所选质地的教科书 K(h)。实际土壤（尤其是有结构或被压实的土壤）可能相差几个数量级。</span></p>
+</section>
+
+<!-- ======================= 3. DATA ======================= -->
+<section class="tab" id="tab-data"><div class="doc" style="max-width:1260px">
+<h2><span class="en">3 · Data processing &amp; meaning of the data</span><span class="zh">3 · 数据处理与结果含义</span></h2>
+<p class="en">This is a line-by-line replica of the METER <b>Kfs WorkSheet</b> macro. Infiltration is <span class="mono">I = (V₀ − V)/(π r₀²)</span>. A quadratic in √t with zero intercept is fitted, C₁ is the coefficient of (√t)² = t, and K = C₁/A. Edit any cell. Untick a row to exclude it from the fit, which mirrors the macro's "adjust selection field on graph to fit data".</p>
+<p class="zh">本页逐行复现 METER <b>Kfs WorkSheet</b> 宏表。入渗量 <span class="mono">I = (V₀ − V)/(π r₀²)</span>；以 √t 为自变量拟合过原点的二次式，C₁ 为 (√t)² = t 项的系数，K = C₁/A。可直接修改任何单元格；取消勾选某行即可将其排除在拟合之外（对应宏表中“调整图上选区以拟合数据”）。</p>
+<div class="dgrid">
+  <div>
+    <div class="card" style="margin-top:0">
+      <h4 style="margin-top:0"><span class="en">Steps 4–6 · Settings</span><span class="zh">第 4–6 步 · 参数设置</span> <span class="src mac"><span class="en">macro</span><span class="zh">宏表</span></span></h4>
+      <div class="kv" style="align-items:center">
+        <b><span class="en">Infiltrometer</span><span class="zh">入渗仪型号</span></b><select id="dDev"><option value="2.25">MiniDisk (r₀ = 2.25 cm)</option><option value="1.6">MiniDisk Version 1 (r₀ = 1.6 cm)</option></select>
+        <b><span class="en">Soil type</span><span class="zh">土壤质地</span></b><select id="dSoil"></select>
+        <b><span class="en">Suction (cm)</span><span class="zh">吸力 (cm)</span></b><select id="dSuc"></select>
+      </div>
+      <div class="btnrow" style="margin-top:10px">
+        <button class="btn" data-act="d:manual"><span class="en">Load manual example (Table 1)</span><span class="zh">载入手册示例（表 1）</span></button>
+        <button class="btn" data-act="d:clear"><span class="en">Clear</span><span class="zh">清空</span></button>
+        <button class="btn" data-act="d:csv"><span class="en">Export CSV</span><span class="zh">导出 CSV</span></button>
+      </div>
+      <div id="dSrc" style="font-size:12.5px;color:var(--ink2)"></div>
+    </div>
+    <div class="card">
+      <h4 style="margin-top:0"><span class="en">Steps 1–2 · Time &amp; volume</span><span class="zh">第 1–2 步 · 时间与体积</span></h4>
+      <div id="dataTbl"></div>
+      <div class="btnrow"><button class="btn" data-act="d:add"><span class="en">+ Row</span><span class="zh">+ 添加行</span></button></div>
+      <details style="margin-top:6px"><summary style="cursor:pointer;font-size:13.5px"><span class="en">Paste two columns from Excel (time s, volume mL)</span><span class="zh">从 Excel 粘贴两列（时间 s、体积 mL）</span></summary>
+        <textarea id="pasteBox" rows="5" placeholder="0	95&#10;30	89&#10;60	86"></textarea>
+        <button class="btn" data-act="d:paste"><span class="en">Use pasted data</span><span class="zh">使用粘贴的数据</span></button></details>
+    </div>
+  </div>
+  <div>
+    <div class="card" style="margin-top:0">
+      <div class="chartwrap" style="height:330px"><canvas id="fitChart"></canvas></div>
+    </div>
+    <div class="grid2">
+      <div class="card res" id="dRes"></div>
+      <div class="card" id="dSteps"></div>
+    </div>
+    <div class="card" id="dMeaning"></div>
+  </div>
+</div>
+
+<h3><span class="en">3.1 Water-repellency index (ethanol vs water)</span><span class="zh">3.1 斥水性指数（乙醇与水对比）</span> <span class="src man"><span class="en">Manual §2.6</span><span class="zh">手册 §2.6</span></span></h3>
+<div class="grid2">
+<div class="card">
+<p style="margin-top:0" class="en">Run one test with <b>95 % ethanol</b> and one with <b>water</b> in the reservoir. Use tap water in the Mariotte chamber for both, 2 cm suction, the same timing interval, and the second test away from the first test's wetted zone. Sorptivity S is estimated from early-time data with I = S√t, and</p>
+<p style="margin-top:0" class="zh">储水室中分别装 <b>95 % 乙醇</b>和<b>水</b>各做一次试验。两次的马里奥特室都用自来水，吸力 2 cm，读数间隔相同，第二次试验要避开第一次的湿润区。用初期数据按 I = S√t 估算吸渗率 S，然后</p>
+<div class="eq"><i class="v">R</i> = 1.95 · <span class="frac"><span><i class="v">S</i><sub>e</sub></span><span><i class="v">S</i><sub>w</sub></span></span><span class="tag">Tillman et al. (1989), Lichner et al. (2007)</span></div>
+<p style="font-size:13px" class="en">The manual prints this as "1.95 SₑS_w"; it is a ratio. The factor 1.95 accounts for the different surface tension and viscosity of ethanol and water.</p>
+<p style="font-size:13px" class="zh">手册中印作“1.95 SₑS_w”，实际是比值。系数 1.95 用于修正乙醇与水在表面张力和黏度上的差异。</p>
+<div class="kv" style="align-items:center"><b><span class="en">Method</span><span class="zh">方法</span></b><select id="rMeth"></select>
+<b><span class="en">Use data up to t ≤</span><span class="zh">使用 t ≤ 的数据</span></b><span><input type="number" id="rTmax" value="180" style="width:80px"> s</span></div>
+<div class="grid2" style="gap:10px;margin-top:8px">
+<div><div class="lbl"><span class="en">Ethanol: t (s), V (mL)</span><span class="zh">乙醇：t (s)，V (mL)</span></div><textarea id="rE" rows="7">0	95
+10	92.5
+20	91.5
+30	90.5
+60	88.5
+90	87
+120	85.5</textarea></div>
+<div><div class="lbl"><span class="en">Water: t (s), V (mL)</span><span class="zh">水：t (s)，V (mL)</span></div><textarea id="rW" rows="7">0	95
+10	94.5
+20	94.3
+30	94
+60	93.5
+90	93
+120	92.5</textarea></div></div>
+<button class="btn pri" data-act="r:calc" style="margin-top:6px"><span class="en">Calculate R</span><span class="zh">计算 R</span></button>
+<p style="font-size:12px;color:var(--mute)"><span class="en">The example numbers are illustrative only.</span><span class="zh">示例数据仅作演示。</span></p>
+</div>
+<div class="card" id="rOut"></div>
+</div>
+</div></section>
+
+<!-- ======================= 4. TROUBLE ======================= -->
+<section class="tab" id="tab-trouble"><div class="doc">
+<h2><span class="en">4 · Troubleshooting</span><span class="zh">4 · 故障排查</span></h2>
+<p class="en">The manual's own troubleshooting table has a single entry, negative C₁ <span class="src man">Manual Table 3</span>. The guide below collects every caution spread through the manual and adds common field practice for tension infiltrometers. Tags show where each item comes from: <span class="src man">Manual</span> <span class="src mac">macro</span> <span class="src fp">field practice</span>. Most faults can be loaded into the simulator so you can see the symptom yourself.</p>
+<p class="zh">手册自带的故障排查表只有一项：C₁ 为负 <span class="src man">手册表 3</span>。下面的指南汇总了手册中各处的注意事项，并补充了张力入渗仪常见的现场经验。标签表示每条的出处：<span class="src man">手册</span> <span class="src mac">宏表</span> <span class="src fp">现场经验</span>。大部分故障都可以载入模拟器，亲眼观察其症状。</p>
+
+<div class="card" style="background:#2b2140;color:#efe7ff;border-color:#2b2140">
+<h4 style="margin-top:0;color:#fff"><span class="en">🔍 Mystery-fault exercise</span><span class="zh">🔍 神秘故障练习</span></h4>
+<p style="margin:4px 0 8px"><span class="en">A colleague has prepared the infiltrometer, and something may be wrong. Run the test on tab 2, process the data on tab 3, then come back and diagnose it.</span><span class="zh">同事已经把入渗仪准备好了，但可能有问题。在第 2 页完成试验，在第 3 页处理数据，然后回到这里作出诊断。</span></p>
+<div class="btnrow"><button class="btn pri" data-act="m:start"><span class="en">Start a mystery test</span><span class="zh">开始神秘故障试验</span></button><span id="mStatus" style="font-size:13px;align-self:center"></span></div>
+<div id="mDiag"></div>
+</div>
+
+<h3><span class="en">4.1 Read the curve first</span><span class="zh">4.1 先看曲线</span></h3>
+<p><span class="en">Plot cumulative infiltration against √t. The <b>shape</b> often tells you what went wrong before you compute anything.</span><span class="zh">把累积入渗量对 √t 作图。在计算之前，曲线的<b>形状</b>往往就能告诉你哪里出了问题。</span></p>
+<div class="shape" id="shapes"></div>
+
+<h3><span class="en">4.2 Symptom → cause → fix</span><span class="zh">4.2 症状 → 原因 → 解决方法</span></h3>
+<div id="tList"></div>
+
+<h3><span class="en">4.3 Maintenance</span><span class="zh">4.3 维护保养</span> <span class="src man"><span class="en">Manual §4.1</span><span class="zh">手册 §4.1</span></span></h3>
+<ul class="en">
+<li>Clean all parts with mild soap and water. The stainless-steel disk can be brushed or run through a dishwasher; it will not rust.</li>
+<li>If the suction control tube is hard to move, apply a little vacuum grease.</li>
+<li>The Mariotte tube end is set 6 mm inside the end of the reservoir tube to give zero suction offset while bubbling. If it is knocked, reset it to 6 mm.</li>
+<li>Before use, check the instrument arrived in good condition (Manual §1). When contacting support, give your name, address, phone, email, the instrument serial number and a description of the problem (Manual §4.3).</li>
+</ul>
+<ul class="zh">
+<li>所有部件用温和的肥皂水清洗。不锈钢盘可以用刷子刷洗或放进洗碗机，不会生锈。</li>
+<li>吸力控制管难以移动时，涂少量真空脂。</li>
+<li>马里奥特管末端设在储水管端部以内 6 mm，以保证冒泡时吸力偏差为零。如被碰动，重新调回 6 mm。</li>
+<li>使用前检查仪器到货时是否完好（手册 §1）。联系技术支持时，请提供姓名、地址、电话、邮箱、仪器序列号及问题描述（手册 §4.3）。</li>
+</ul>
+</div></section>
+
+<!-- ======================= REFERENCE ======================= -->
+<section class="tab" id="tab-ref"><div class="doc">
+<h2><span class="en">Reference</span><span class="zh">参考资料</span></h2>
+<div class="grid2">
+<div class="card"><h4 style="margin-top:0"><span class="en">Specifications</span><span class="zh">技术规格</span> <span class="src man"><span class="en">Manual §3.1</span><span class="zh">手册 §3.1</span></span></h4>
+<table class="t">
+<tr><th><span class="en">Item</span><span class="zh">项目</span></th><th><span class="en">Value</span><span class="zh">数值</span></th></tr>
+<tr><td><span class="en">Total height × diameter</span><span class="zh">总高 × 直径</span></td><td>32.7 cm × 3.1 cm</td></tr>
+<tr><td><span class="en">Stainless steel disk (h × Ø)</span><span class="zh">不锈钢盘（厚 × 直径）</span></td><td>3.0 mm × 4.5 cm</td></tr>
+<tr><td><span class="en">Disk radius used in analysis</span><span class="zh">计算用圆盘半径</span></td><td>2.25 cm (π r₀² = 15.9 cm²)</td></tr>
+<tr><td><span class="en">Mariotte chamber volume</span><span class="zh">马里奥特室容积</span></td><td>40.0 mL</td></tr>
+<tr><td><span class="en">Reservoir chamber volume</span><span class="zh">储水室容积</span></td><td>95.0 mL</td></tr>
+<tr><td><span class="en">Suction range</span><span class="zh">吸力范围</span></td><td>0.5 – 7.0 cm</td></tr>
+<tr><td><span class="en">Electronics / moving parts</span><span class="zh">电子元件 / 运动部件</span></td><td><span class="en">None</span><span class="zh">无</span></td></tr>
+</table>
+<p style="font-size:13px"><span class="en">The manual text quotes 0.5–6 cm as the analysed range (Table 2). The spec sheet and macro go to 7 cm.</span><span class="zh">手册正文（表 2）给出的计算范围为 0.5–6 cm；规格表和宏表则到 7 cm。</span></p></div>
+<div class="card"><h4 style="margin-top:0"><span class="en">Recommended settings</span><span class="zh">推荐设置</span> <span class="src man"><span class="en">Manual §2.2–2.4</span><span class="zh">手册 §2.2–2.4</span></span></h4>
+<table class="t"><tr><th><span class="en">Soil</span><span class="zh">土壤</span></th><th><span class="en">Suction</span><span class="zh">吸力</span></th><th><span class="en">Interval (~5 mL each)</span><span class="zh">读数间隔（每次约 5 mL）</span></th></tr>
+<tr><td><span class="en">Most soils</span><span class="zh">大多数土壤</span></td><td>2 cm</td><td>—</td></tr>
+<tr><td><span class="en">Sand</span><span class="zh">砂土</span></td><td><span class="en">up to 6 cm</span><span class="zh">最高 6 cm</span></td><td>2–5 s</td></tr>
+<tr><td><span class="en">Silt loam</span><span class="zh">粉质壤土</span></td><td>2 cm</td><td>~30 s</td></tr>
+<tr><td><span class="en">Tight / compact clay</span><span class="zh">密实黏土</span></td><td>0.5 cm</td><td>30–60 min</td></tr></table>
+<p style="font-size:13px"><span class="en">Continue until at least <b>30–40 mL</b> has infiltrated.</span><span class="zh">持续读数，直到至少 <b>30–40 mL</b> 入渗。</span></p></div>
+</div>
+<div class="card"><h4 style="margin-top:0"><span class="en">van Genuchten parameters and A (r₀ = 2.25 cm), computed from Eq. 6–7</span><span class="zh">van Genuchten 参数与 A 值（r₀ = 2.25 cm），由式 6–7 计算</span></h4>
+<div id="aTable" style="overflow-x:auto"></div>
+<p style="font-size:13px" id="aNote"></p></div>
+<div class="card"><h4 style="margin-top:0"><span class="en">Sources</span><span class="zh">资料来源</span></h4>
+<p class="zh" style="font-size:13px;color:var(--ink2)">文献保留原文标题，便于检索。</p>
+<ul style="font-size:14px">
+<li>METER Group, <i>Mini Disk Infiltrometer</i> user manual, doc. 10564-15 (04.2026).</li>
+<li>METER Group, <i>New Minidisk Infiltrometer Macro</i> (Excel): Kfs WorkSheet, Van Genuchten Tables, Experimental Parameters.</li>
+<li>METER Group product page: metergroup.com/products/mini-disk-infiltrometer</li>
+<li>Zhang, R. (1997) Determination of soil sorptivity and hydraulic conductivity from the disk infiltrometer. <i>SSSAJ</i> 61(4):1024–1030.</li>
+<li>Carsel, R.F. &amp; Parrish, R.S. (1988) Developing joint probability distributions of soil water retention characteristics. <i>WRR</i> 24(5):755–769.</li>
+<li>Dohnal, M., Dusek, J. &amp; Vogel, T. (2010) Improving hydraulic conductivity estimates from minidisk infiltrometer measurements for soils with wide pore-size distributions. <i>SSSAJ</i> 74(3):804–811.</li>
+<li>Lichner, L. et al. (2007) Field measurement of soil water repellency and its impact on water flow under different vegetation. <i>Biologia</i> 62(5):537–541.</li>
+<li>Alagna, V. et al. (2018) on minidisk ethanol/water repellency-index methods, incl. the RI classes of Iovino et al. (2018).</li>
+<li>Dane, J.H. &amp; Topp, G.C. (eds) (2002) <i>Methods of Soil Analysis Part 4: Physical Methods</i>. SSSA.</li>
+<li>USDA Soil Survey Manual: saturated hydraulic conductivity classes, used here as an indicative scale only.</li>
+</ul></div>
+</div></section>
+</main>
+<footer><span class="en">Training aid prepared from METER documentation. Not affiliated with METER Group. Verify procedures against the current manual before field use.</span><span class="zh">本培训材料根据 METER 文档编写，与 METER Group 无隶属关系。现场使用前请以最新版手册为准核对操作步骤。</span></footer>
+
+<script>
+'use strict';
+const el=id=>document.getElementById(id);
+const PI=Math.PI;
+/* ================= SOIL DATA =================
+   alpha, n: Manual Table 2 / macro "Experimental Parameters"
+   Ks (cm/day), theta_s, theta_r: Carsel & Parrish (1988) class means (simulation & expected-K only) */
+const SOILS=[
+ {id:'sand',name:'Sand',zh:'砂土',a:.145,n:2.68,Ks:712.8,ths:.43,thr:.045},
+ {id:'loamy sand',name:'Loamy sand',zh:'壤质砂土',a:.124,n:2.28,Ks:350.2,ths:.41,thr:.057},
+ {id:'sandy loam',name:'Sandy loam',zh:'砂质壤土',a:.075,n:1.89,Ks:106.1,ths:.41,thr:.065},
+ {id:'loam',name:'Loam',zh:'壤土',a:.036,n:1.56,Ks:24.96,ths:.43,thr:.078},
+ {id:'silt',name:'Silt',zh:'粉土',a:.016,n:1.37,Ks:6.0,ths:.46,thr:.034},
+ {id:'silt loam',name:'Silt loam',zh:'粉质壤土',a:.020,n:1.41,Ks:10.8,ths:.45,thr:.067},
+ {id:'sandy clay loam',name:'Sandy clay loam',zh:'砂质黏壤土',a:.059,n:1.48,Ks:31.44,ths:.39,thr:.100},
+ {id:'clay loam',name:'Clay loam',zh:'黏壤土',a:.019,n:1.31,Ks:6.24,ths:.41,thr:.095},
+ {id:'silty clay loam',name:'Silty clay loam',zh:'粉质黏壤土',a:.010,n:1.23,Ks:1.68,ths:.43,thr:.089},
+ {id:'sandy clay',name:'Sandy clay',zh:'砂质黏土',a:.027,n:1.23,Ks:2.88,ths:.38,thr:.100},
+ {id:'silty clay',name:'Silty clay',zh:'粉质黏土',a:.005,n:1.09,Ks:0.48,ths:.36,thr:.070},
+ {id:'clay',name:'Clay',zh:'黏土',a:.008,n:1.09,Ks:4.8,ths:.38,thr:.068}];
+const soil=id=>SOILS.find(s=>s.id===id);
+const LANG='en';   /* site is English only; the toggle was removed */
+const L=(en,zh)=>LANG==='zh'?zh:en;
+const sname=s=>LANG==='zh'?s.zh+' '+s.name:s.name;
+const CLAYEY=['clay','silty clay','sandy clay','clay loam','silty clay loam','silt loam','silt'];
+
+/* ================= HYDRAULICS ================= */
+function Acoef(s,h,r=2.25){ // h = suction magnitude (cm, positive); macro uses h0 = -suction
+  const h0=-h, k=s.n>=1.9?2.92:7.5;
+  return 11.65*(Math.pow(s.n,0.1)-1)*Math.exp(k*(s.n-1.9)*s.a*h0)/Math.pow(s.a*r,0.91);}
+function Kh(s,h){ // cm/s, Mualem-vG
+  const m=1-1/s.n, Se=Math.pow(1+Math.pow(s.a*Math.abs(h),s.n),-m);
+  return s.Ks/86400*Math.sqrt(Se)*Math.pow(1-Math.pow(1-Math.pow(Se,1/m),m),2);}
+function theta(s,h){const m=1-1/s.n;return s.thr+(s.ths-s.thr)*Math.pow(1+Math.pow(s.a*Math.abs(h),s.n),-m);}
+function sorptivity(s,h,thi){ // White & Sully (1987): S^2 = (th0-thi)*phi/0.55
+  let phi=0,prev=h,kp=Kh(s,h);const N=500;
+  for(let i=1;i<=N;i++){const x=h*Math.pow(1e5/h,i/N),kx=Kh(s,x);phi+=(kx+kp)/2*(x-prev);prev=x;kp=kx;}
+  return Math.sqrt(Math.max(theta(s,h)-thi,0.005)*phi/0.55);}
+function dohnalK(C1,s,h,r){return C1*Math.pow(s.a*r,0.6)/(11.65*(Math.pow(s.n,0.82)-1)*Math.exp(34.65*(s.n-1.19)*s.a*(-h)));}
+
+/* ================= FORMATTING ================= */
+const SUP={'-':'⁻','0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹'};
+function sci(v,d=2){if(!isFinite(v))return '—';if(v===0)return '0';const e=Math.floor(Math.log10(Math.abs(v)));const m=v/Math.pow(10,e);
+  if(e>=-2&&e<=3)return v.toPrecision(d+1);return m.toFixed(d)+'×10'+String(e).split('').map(c=>SUP[c]).join('');}
+const mmss=t=>{t=Math.max(0,Math.round(t));const h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=t%60;return (h?h+':'+String(m).padStart(2,'0'):String(m).padStart(2,'0'))+':'+String(s).padStart(2,'0');};
+function ksatClass(cms){const um=cms*1e4;
+  if(um>=100)return['Very high','≥ 100 µm/s'];if(um>=10)return['High','10–100 µm/s'];if(um>=1)return['Moderately high','1–10 µm/s'];
+  if(um>=0.1)return['Moderately low','0.1–1 µm/s'];if(um>=0.01)return['Low','0.01–0.1 µm/s'];return['Very low','< 0.01 µm/s'];}
+
+/* ================= CHART HELPER ================= */
+function niceTicks(lo,hi,n=6){const span=hi-lo||1;const step0=span/n;const p=Math.pow(10,Math.floor(Math.log10(step0)));
+  const step=[1,2,2.5,5,10].map(k=>k*p).find(s=>s>=step0)||10*p;const out=[];for(let v=Math.ceil(lo/step)*step;v<=hi+1e-9;v+=step)out.push(+v.toFixed(10));return out;}
+function chart(cv,o){
+  const r=cv.parentElement.getBoundingClientRect();const W=Math.round(r.width),H=Math.round(r.height);if(!W||!H)return;
+  const dpr=window.devicePixelRatio||1;if(cv.width!==W*dpr||cv.height!==H*dpr){cv.width=W*dpr;cv.height=H*dpr;}
+  const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
+  const L=o.L||64,R=14,T=14,B=42;const pw=W-L-R,ph=H-T-B;
+  const ly=o.ylog,[x0,x1]=o.x,[y0,y1]=o.y;
+  const X=x=>L+(x-x0)/(x1-x0)*pw;
+  const Y=y=>ly?T+ph-(Math.log10(y)-Math.log10(y0))/(Math.log10(y1)-Math.log10(y0))*ph:T+ph-(y-y0)/(y1-y0)*ph;
+  g.font='12px IBM Plex Sans, sans-serif';g.lineWidth=1;
+  (o.bands||[]).forEach(b=>{g.fillStyle=b.color;g.fillRect(X(b.x0),T,X(b.x1)-X(b.x0),ph);if(b.label){g.fillStyle='#0b5670';g.fillText(b.label,X(b.x0)+4,T+14);}});
+  g.strokeStyle='#e7e3da';g.fillStyle='#5b6474';g.textAlign='center';
+  niceTicks(x0,x1,o.xn||7).forEach(v=>{const x=X(v);g.beginPath();g.moveTo(x,T);g.lineTo(x,T+ph);g.stroke();g.fillText(o.xf?o.xf(v):v,x,T+ph+16);});
+  g.textAlign='right';
+  const yt=ly?(()=>{const a=[];for(let e=Math.ceil(Math.log10(y0));e<=Math.floor(Math.log10(y1));e++)a.push(Math.pow(10,e));return a;})():niceTicks(y0,y1,o.yn||6);
+  yt.forEach(v=>{const y=Y(v);g.beginPath();g.moveTo(L,y);g.lineTo(L+pw,y);g.stroke();g.fillText(ly?'10'+String(Math.round(Math.log10(v))).split('').map(c=>SUP[c]).join(''):(o.yf?o.yf(v):v),L-6,y+4);});
+  g.strokeStyle='#8a8f99';g.strokeRect(L,T,pw,ph);
+  g.fillStyle='#1b2430';g.textAlign='center';g.font='600 12.5px IBM Plex Sans, sans-serif';g.fillText(o.xlab,L+pw/2,H-6);
+  g.save();g.translate(14,T+ph/2);g.rotate(-PI/2);g.fillText(o.ylab,0,0);g.restore();
+  g.save();g.beginPath();g.rect(L,T,pw,ph);g.clip();
+  o.series.forEach(s=>{
+    g.strokeStyle=s.color;g.fillStyle=s.color;g.lineWidth=s.w||2;g.setLineDash(s.dash||[]);
+    if(s.kind==='line'){g.beginPath();let first=true;s.pts.forEach(([x,y])=>{if(ly&&y<=0)return;const px=X(x),py=Y(y);if(first){g.moveTo(px,py);first=false;}else g.lineTo(px,py);});g.stroke();}
+    else s.pts.forEach(([x,y],i)=>{g.beginPath();g.arc(X(x),Y(y),s.r||4.5,0,2*PI);if(s.hollow&&s.hollow[i]){g.lineWidth=1.5;g.stroke();}else g.fill();});
+    g.setLineDash([]);
+  });
+  g.restore();
+  if(o.legend){let lx=L+10,ly2=T+16;g.textAlign='left';g.font='12px IBM Plex Sans, sans-serif';
+    o.legend.forEach(([c,t])=>{g.fillStyle=c;g.fillRect(lx,ly2-8,14,4);g.fillStyle='#1b2430';g.fillText(t,lx+20,ly2-3);ly2+=17;});}
+  if(o.note){g.textAlign='left';g.fillStyle='#1b2430';g.font='12.5px IBM Plex Mono, monospace';o.note.forEach((t,i)=>g.fillText(t,L+12,T+20+i*17));}
+}
+const chartObs=new Map();
+function watchChart(cv,fn){if(chartObs.has(cv))return;let lw=0,lh=0;
+  const ro=new ResizeObserver(()=>{const r=cv.parentElement.getBoundingClientRect();if(Math.round(r.width)===lw&&Math.round(r.height)===lh)return;lw=Math.round(r.width);lh=Math.round(r.height);fn();});
+  ro.observe(cv.parentElement);chartObs.set(cv,ro);}
+
+/* ================= TABS ================= */
+let curTab='theory';
+el('nav').addEventListener('click',e=>{const b=e.target.closest('button[data-tab]');if(b)showTab(b.dataset.tab);});
+function showTab(t){curTab=t;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
+  document.querySelectorAll('.tab').forEach(s=>s.classList.toggle('on',s.id==='tab-'+t));
+  if(t==='theory'){drawKh();drawA();drawEx();}
+  if(t==='operate'){fitZoom();}
+  if(t==='data'){dRecalc();}
+  if(t==='trouble'){drawShapes();renderMystery();}
+  window.scrollTo(0,0);}
+
+/* ================= THEORY INTERACTIVES ================= */
+const KH_COL=['#0f6e8c','#c2570c','#6a3fa0','#2e7d32','#b3261e','#8a6a48','#d4a017','#1d4f7a','#7b8494','#e377c2','#17becf','#444'];
+const fmtK=v=>v>=100?v.toFixed(0):v>=10?v.toFixed(1):v>=1?v.toFixed(2):v.toPrecision(2);
+/* A. soil grains: same packing drawn saturated (left) and unsaturated (right) */
+function drawSoil(){let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647;};
+  const grains=[];let tries=0;while(grains.length<46&&tries<4000){tries++;const r=8+rnd()*20,x=r+rnd()*(240-2*r),y=r+rnd()*(200-2*r);
+    if(grains.every(g=>Math.hypot(g.x-x,g.y-y)>g.r+r+2))grains.push({x,y,r});}
+  const panel=(ox,sat)=>{let t=`<g transform="translate(${ox},22)"><rect width="240" height="200" rx="8" fill="${sat?'#a9d0f2':'#fbfaf7'}" stroke="#9aa3ad"/>`;
+    if(!sat)grains.forEach(g=>t+=`<circle cx="${g.x}" cy="${g.y}" r="${g.r+5}" fill="#a9d0f2"/>`);
+    grains.forEach(g=>t+=`<circle cx="${g.x}" cy="${g.y}" r="${g.r}" fill="#b08a5e" stroke="#7a5a37" stroke-width="1"/>`);
+    return t+'</g>';};
+  el('soilSvg').innerHTML=panel(10,true)+panel(270,false)+
+   `<text x="130" y="15" text-anchor="middle" font-size="13" font-weight="600" fill="#0b5670">${L('Saturated','饱和')}</text>
+    <text x="390" y="15" text-anchor="middle" font-size="13" font-weight="600" fill="#0b5670">${L('Unsaturated','非饱和')}</text>
+    <g font-size="11" fill="#333"><rect x="14" y="230" width="12" height="12" fill="#b08a5e"/><text x="30" y="240">${L('soil grain','土壤颗粒')}</text>
+    <rect x="110" y="230" width="12" height="12" fill="#a9d0f2"/><text x="126" y="240">${L('water','水')}</text>
+    <rect x="180" y="230" width="12" height="12" fill="#fbfaf7" stroke="#999"/><text x="196" y="240">${L('air','空气')}</text></g>`;}
+/* C. typical Ks bars */
+function drawKsBars(){const lo=Math.log10(0.1),hi=Math.log10(1000);
+  el('ksBars').innerHTML=SOILS.map(s=>{const v=s.Ks*10/24;const w=Math.max(2,(Math.log10(v)-lo)/(hi-lo)*100);
+    return `<div class="ksrow"><span>${LANG==='zh'?s.zh:s.name}</span><div><div class="ksbar" style="width:${w.toFixed(1)}%"></div></div><span class="mono">${fmtK(v)} mm/h</span></div>`;}).join('')+
+    `<div class="ksrow" style="color:var(--mute)"><span></span><div style="display:flex;justify-content:space-between;font-size:11px"><span>0.1</span><span>1</span><span>10</span><span>100</span><span>1000 mm/h</span></div><span></span></div>`;}
+/* E. capillary-tube interactive */
+function poreUpd(){const h=+el('poreH').value,rmax=0.149/h;el('poreHv').textContent=h.toFixed(1)+' cm';
+  el('poreD').textContent=`${(rmax*20).toFixed(2)} mm ${L('wide','宽')} (${L('radius','半径')} ${(rmax*10).toFixed(2)} mm)`;
+  const radii=[0.1,0.2,0.3,0.5,0.75,1.0,1.5,2.0,3.0];let x=30,t='';
+  const top=20,bot=170;
+  t+=`<rect x="0" y="${bot-6}" width="470" height="40" fill="#cfe5f7"/><text x="6" y="${bot+24}" font-size="10.5" fill="#0b5670">${L('water supply under suction','受吸力作用的供水')} h = −${h.toFixed(1)} cm</text>`;
+  radii.forEach(r=>{const w=Math.max(4,r*12),full=r<=rmax*10+1e-9;
+    t+=`<rect x="${x}" y="${top}" width="${w}" height="${bot-top}" fill="${full?'#3d8fd6':'#fff'}" stroke="#555"/>`;
+    t+=`<text x="${x+w/2}" y="${top-6}" font-size="10" text-anchor="middle" fill="#333">${r}</text>`;
+    t+=`<text x="${x+w/2}" y="${bot-12}" font-size="12" text-anchor="middle" fill="${full?'#fff':'#b3261e'}" font-weight="600">${full?'':'✕'}</text>`;
+    x+=w+16;});
+  t+=`<text x="${x+2}" y="${top+4}" font-size="10" fill="#555">${L('radius, mm','半径 mm')}</text>`;
+  t+=`<rect x="${x+2}" y="${top+30}" width="12" height="12" fill="#3d8fd6" stroke="#555"/><text x="${x+18}" y="${top+40}" font-size="10.5">${L('stays full','保持充水')}</text>`;
+  t+=`<rect x="${x+2}" y="${top+50}" width="12" height="12" fill="#fff" stroke="#555"/><text x="${x+18}" y="${top+60}" font-size="10.5">${L('drained (air)','已排空（空气）')}</text>`;
+  el('poreSvg').innerHTML=t;}
+el('poreH').addEventListener('input',poreUpd);
+/* G. instrument schematic */
+function drawMd(){const T=(x,y,en,zh,anchor='start',w=600)=>`<text x="${x}" y="${y}" font-size="11.5" text-anchor="${anchor}" fill="#1b2430" font-weight="${w}">${L(en,zh)}</text>`;
+  const ln=(y1,x2,y2)=>`<line x1="152" y1="${y1}" x2="${x2+40}" y2="${y2}" stroke="#7b8494" stroke-width="1"/>`;
+  let g=`<defs><marker id="arD" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#1d6fb8"/></marker></defs>`;
+  let s='';
+  s+=`<rect x="100" y="385" width="250" height="50" fill="#8a6a48"/><path d="M155 385 A 60 34 0 0 0 245 385 Z" fill="#4f3b28" opacity=".8"/>`;
+  [175,200,225].forEach(x=>s+=`<line x1="${x}" y1="384" x2="${x}" y2="412" stroke="#a9d0f2" stroke-width="2.5" marker-end="url(#arD)"/>`);
+  s+=`<path d="M158 352 L158 372 L242 372 L242 352 L232 340 L168 340 Z" fill="#1e1f22"/><rect x="155" y="372" width="90" height="10" fill="#a7adb5" stroke="#6d737b"/>`;
+  s+=`<rect x="172" y="168" width="56" height="172" fill="#fff" stroke="#6f7c8c" stroke-width="1.5"/><rect x="174" y="210" width="52" height="130" fill="#a9d0f2"/>`;
+  for(let i=0;i<=16;i++){const y=338-i*10;s+=`<line x1="${i%5===0?212:218}" x2="226" y1="${y}" y2="${y}" stroke="#333" stroke-width=".8"/>`;}
+  s+=`<rect x="181" y="70" width="6" height="262" fill="rgba(255,255,255,.6)" stroke="#7d8a99"/>`;
+  [326,300,270,240].forEach((y,i)=>s+=`<circle cx="${184+(i%2?3:-2)}" cy="${y}" r="3" fill="#fff" stroke="#1d6fb8"/>`);
+  s+=`<rect x="166" y="152" width="68" height="16" rx="2" fill="#1e1f22"/>`;
+  s+=`<rect x="172" y="48" width="56" height="104" fill="#fff" stroke="#6f7c8c" stroke-width="1.5"/><rect x="174" y="78" width="52" height="74" fill="#a9d0f2"/>`;
+  s+=`<rect x="162" y="36" width="76" height="12" rx="3" fill="#1e1f22"/>`;
+  s+=`<rect x="207" y="8" width="8" height="110" fill="rgba(255,255,255,.7)" stroke="#5f6b7a"/>`;
+  [112,100,88].forEach((y,i)=>s+=`<circle cx="${211+(i%2?2:-1)}" cy="${y}" r="2.5" fill="#fff" stroke="#1d6fb8"/>`);
+  s+=`<line x1="238" y1="78" x2="250" y2="78" stroke="#b3261e"/><line x1="216" y1="118" x2="250" y2="118" stroke="#b3261e"/><line x1="246" y1="80" x2="246" y2="116" stroke="#b3261e" marker-start="url(#arD)" marker-end="url(#arD)"/>`;
+  s+=`<text x="252" y="102" font-size="12" font-weight="700" fill="#b3261e">d = ${L('suction','吸力')}</text>`;
+  s+=`<line x1="250" y1="206" x2="190" y2="270" stroke="#7b8494"/>`;
+  g+=`<g transform="translate(40,0)">${s}</g>`;
+  g+=ln(20,207,20)+T(8,24,'Suction control tube','吸力控制管');
+  g+=ln(42,162,42)+T(8,46,'Stopper','塞子');
+  g+=ln(100,172,100)+T(8,96,'Upper (Mariotte)','上室（马里奥特室）')+T(8,110,'chamber: sets suction','用于设定吸力','start',400);
+  g+=ln(160,166,160)+T(8,164,'Chamber barrier','隔板');
+  g+=ln(250,181,250)+T(8,246,'Mariotte tube','马里奥特管')+T(8,260,'(air path)','（空气通道）','start',400);
+  g+=ln(300,172,300)+T(8,296,'Lower chamber','下室（储水室）')+T(8,310,'(reservoir, mL scale)','（带 mL 刻度）','start',400);
+  g+=ln(377,155,377)+T(8,381,'Porous steel disk','多孔不锈钢盘');
+  g+=T(300,200,'Air bubbles rise','水流出时，')+T(300,214,'as water leaves','气泡上升补充','start',600);
+  g+=T(340,404,'Water into soil','水渗入土壤','middle')+T(340,424,'(wetted zone)','（湿润区）','middle',400);
+  el('mdSvg').innerHTML=g;}
+/* H. example data chart */
+function drawEx(){const cv=el('exChart');watchChart(cv,drawEx);
+  const T=[0,30,60,90,120,150,180,210,240,270,300],V=[95,89,86,83,80,77,75,73,71,69,67];const I=V.map(v=>(95-v)/(PI*2.25*2.25));
+  chart(cv,{L:56,x:[0,320],y:[0,2],xlab:L('Time (s)','时间 (s)'),ylab:L('Cumulative infiltration I (cm)','累积入渗量 I (cm)'),series:[{kind:'line',pts:T.map((t,i)=>[t,0.002685*t+0.05606*Math.sqrt(t)]),color:'#c2570c',w:2},{kind:'dot',pts:T.map((t,i)=>[t,I[i]]),color:'#0f6e8c'}],yf:v=>v.toFixed(1),
+    note:[L('steep start: dry soil absorbs','初期陡：干土吸水快'),L('then steadier: K-controlled','后期稳：主要受 K 控制')]});}
+/* 1.2.2 K(h) chart with HTML legend and auto range */
+const khSel=new Set(['sand','loam','silt loam','clay']);
+function buildKhPick(){el('khPick').innerHTML=SOILS.map((s,i)=>`<label class="inl" style="margin-right:4px"><input type="checkbox" data-kh="${s.id}" ${khSel.has(s.id)?'checked':''}><span style="color:${KH_COL[i]};font-weight:600">${LANG==='zh'?s.zh:s.name}</span></label>`).join('');}
+el('khPick').addEventListener('change',e=>{const c=e.target.closest('[data-kh]');if(!c)return;c.checked?khSel.add(c.dataset.kh):khSel.delete(c.dataset.kh);drawKh();});
+function drawKh(){const cv=el('khChart');watchChart(cv,drawKh);const ser=[],leg=[];let mn=Infinity,mx=0;
+  SOILS.forEach((s,i)=>{if(!khSel.has(s.id))return;const pts=[];for(let h=0.05;h<=20.001;h+=0.1){const v=Kh(s,h)*36000;pts.push([h,v]);mn=Math.min(mn,v);mx=Math.max(mx,v);}
+    ser.push({kind:'line',pts,color:KH_COL[i]});leg.push(`<span><i style="background:${KH_COL[i]}"></i><span>${LANG==='zh'?s.zh:s.name} (K<sub>s</sub> = ${fmtK(s.Ks*10/24)} mm/h)</span></span>`);});
+  if(!ser.length){mn=0.1;mx=100;}
+  const y0=Math.pow(10,Math.floor(Math.log10(mn))),y1=Math.pow(10,Math.ceil(Math.log10(mx*1.01)));
+  el('khLeg').innerHTML=leg.join('')+`<span><i style="background:rgba(15,110,140,.25);height:10px"></i>${L('Mini Disk range 0.5–7 cm','微型圆盘工作范围 0.5–7 cm')}</span>`;
+  chart(cv,{x:[0,20],y:[y0,y1],ylog:true,xlab:L('Suction |h| (cm)','吸力 |h| (cm)'),ylab:'K(h)  (mm/h)',series:ser,bands:[{x0:0.5,x1:7,color:'rgba(15,110,140,.10)'}]});}
+/* 1.2.3 A chart */
+function buildASoil(){const cur=el('aSoil').value||'silt loam';el('aSoil').innerHTML='';SOILS.forEach(s=>el('aSoil').add(new Option(LANG==='zh'?s.zh+' / '+s.name:s.name,s.id)));el('aSoil').value=cur;}
+['aSoil','aR'].forEach(i=>el(i).addEventListener('change',drawA));
+function drawA(){const cv=el('aChart');watchChart(cv,drawA);const s=soil(el('aSoil').value),r=+el('aR').value;const pts=[];
+  for(let h=0.5;h<=7.0001;h+=0.1)pts.push([h,Acoef(s,h,r)]);
+  const all=SOILS.map(q=>({kind:'line',pts:pts.map(([h])=>[h,Acoef(q,h,r)]),color:'rgba(120,120,120,.28)',w:1}));
+  el('aVal').textContent=`A(2 cm) = ${Acoef(s,2,r).toFixed(2)}`;
+  el('aLeg').innerHTML=`<span><i style="background:#c2570c"></i>${LANG==='zh'?s.zh:s.name} (α = ${s.a}, n = ${s.n})</span><span><i style="background:rgba(120,120,120,.5)"></i>${L('other textures','其他质地')}</span>`;
+  chart(cv,{x:[0.5,7],y:[0,Math.ceil(Math.max(...SOILS.map(q=>Acoef(q,7,r)))+1)],xlab:L('Suction h₀ (cm)','吸力 h₀ (cm)'),ylab:'A (–)',series:[...all,{kind:'line',pts,color:'#c2570c',w:3}]});}
+/* language switch */
+function applyLang(){document.body.classList.toggle('zh',LANG==='zh');document.documentElement.lang=LANG==='zh'?'zh-CN':'en';
+  buildKhPick();buildASoil();drawSoil();drawKsBars();poreUpd();drawMd();
+  if(curTab==='theory'){drawKh();drawA();drawEx();}
+  if(typeof langHooks!=='undefined')langHooks.forEach(f=>f());}
+const langHooks=[];
+
+/* ================= SIMULATOR STATE ================= */
+const G={k:13.2,cx:150,base:560,  // px per cm, x centre, y of disk bottom when resting on soil
+  res0:2.3,res1:20.3,bar1:21.5,ch1:31.0,resA:95/18,chA:40/9.5,mtTop:8.6,mtBot:0.6};
+function freshSim(){return{
+  orient:'up',stopper:true,disk:true,chFill:0,hz:6.5,resVol:0,filling:null,
+  soil:'silt loam',moist:'dry',surface:'smooth',sand:false,water:'tap',waterUsed:null,
+  interval:60,speed:1,autoRead:false,showTrue:false,sucTarget:2,dragging:false,
+  onSoil:false,running:false,ended:false,t:0,I:0,nextRead:null,awaiting:false,V0:null,V0true:null,readings:[],
+  hEff:2,C1:0,C2:0,thi:0,
+  fault:'none',mystery:false,diskLoose:false,stopperLoose:false,tBump:null,bumped:false,Ir:0.7,
+  leakCheck:0,leakSeen:false,drip:0,hist:{},msg:null,sent:false};}
+let SIM=freshSim();
+const dEff=()=>{ // immersion depth of suction tube tip below chamber water (cm) = nominal suction
+  const W=SIM.chFill*9.5;return SIM.stopper?Math.max(0,W-SIM.hz):0;};
+const trueV=()=>SIM.resVol;
+const onTarget=()=>SIM.stopper&&SIM.chFill>0&&Math.abs(dEff()-SIM.sucTarget)<=0.051;
+
+/* ---------- procedure steps (tick on real conditions) ---------- */
+const tx=v=>Array.isArray(v)?L(v[0],v[1]):(v==null?'':v);
+const STEPS=[
+ {t:['Remove the upper stopper and suction control tube.','取下上部塞子和吸力控制管。'],how:['Click <b>Remove stopper</b>.','点击<b>取下塞子</b>。'],sel:()=>'[data-act=stopper]',ok:()=>!SIM.stopper||SIM.hist.stopOff},
+ {t:['Fill the Mariotte chamber about ¾ full (~30 mL). Use tap or fresh water, not distilled.','向马里奥特室注水至约 ¾（约 30 mL）。使用自来水或清洁淡水，不要用蒸馏水。'],
+  how:['<b>Press and hold</b> the <b>Fill chamber</b> button and let go when the gauge reaches the green ¾ band (28–34 mL). You can also tap once to start and tap again to stop. If you overshoot, click <b>Pour some out</b>.','<b>按住</b><b>注水（上室）</b>按钮，水量表到达绿色 ¾ 区间（28–34 mL）时松开。也可以单击一次开始、再单击一次停止。加多了就点<b>倒出一些</b>。'],
+  sel:()=>SIM.chFill>0.86?'[data-act=pour]':'[data-hold=chamber]',ok:()=>SIM.filling!=='chamber'&&SIM.chFill>=0.70&&SIM.chFill<=0.86},
+ {t:['Replace the stopper and suction control tube.','装回塞子和吸力控制管。'],how:['Click <b>Replace stopper</b>.','点击<b>装回塞子</b>。'],sel:()=>'[data-act=stopper]',ok:()=>SIM.stopper},
+ {t:['Slide the suction control tube all the way down.','将吸力控制管一直推到底。'],how:['Click <b>Tube all the way down</b>.','点击<b>吸力管推到底</b>。'],sel:()=>'[data-act=tubeDown]',ok:()=>SIM.hz<=0.3},
+ {t:['Invert the infiltrometer (disk end up).','将入渗仪倒置（圆盘端朝上）。'],how:['Click <b>Invert</b>.','点击<b>倒置</b>。'],sel:()=>'[data-act=invert]',ok:()=>SIM.orient==='inv'},
+ {t:['Remove the bottom elastomer with the stainless-steel disk.','取下底部带不锈钢多孔盘的弹性密封件。'],how:['Click <b>Remove disk</b>.','点击<b>取下圆盘</b>。'],sel:()=>'[data-act=disk]',ok:()=>!SIM.disk},
+ {t:['Fill the reservoir (≥ 90 mL).','向储水室注水（≥ 90 mL）。'],how:['<b>Press and hold</b> (or tap to start, tap to stop) <b>Fill reservoir</b> until the gauge reaches the green band (90–95 mL).','<b>按住</b>（或单击开始、再单击停止）<b>注水（储水室）</b>，直到水量表到达绿色区间（90–95 mL）。'],sel:()=>'[data-hold=reservoir]',ok:()=>SIM.filling!=='reservoir'&&SIM.resVol>=90},
+ {t:['Replace the disk, firmly in place.','装回圆盘，确保安装牢固。'],how:['Click <b>Replace disk</b>.','点击<b>装回圆盘</b>。'],sel:()=>'[data-act=disk]',ok:()=>SIM.disk},
+ {t:['Turn it upright and check for leaks: held vertically, no water should drip.','翻正仪器并检查是否漏水：竖直拿着时不应滴水。'],how:['Click <b>Turn upright</b>, then <b>Leak check</b>. If it drips, try <b>Reseat disk</b> / <b>Reseat stopper</b> and check again.','点击<b>翻正</b>，再点<b>漏水检查</b>。如有滴水，试试<b>重新压紧圆盘</b> / <b>重新塞紧塞子</b>后再检查。'],sel:()=>SIM.orient==='inv'?'[data-act=invert]':'[data-act=leak]',ok:()=>SIM.orient==='up'&&SIM.leakSeen&&!SIM.diskLoose&&!SIM.stopperLoose},
+ {t:['Set the suction: align the chamber water level with the target mark (2 cm for most soils).','设定吸力：使上室水面与吸力管上的目标刻度对齐（大多数土壤用 2 cm）。'],
+  how:['Keep <b>Target</b> at 2 cm (use up to 6 cm for sand, 0.5 cm for compact soil). Drag the <b>Suction tube</b> slider, then fine-tune with <b>▲ / ▼</b>, until <i>Immersion depth</i> reads exactly the target and turns green. In the drawing, the water line meets that red number on the tube.','<b>目标</b>保持 2 cm（砂土最高可用 6 cm，密实土用 0.5 cm）。拖动<b>吸力管</b>滑块，再用 <b>▲ / ▼</b> 微调，直到<i>浸入深度</i>正好等于目标值并变绿。图中水面线会对准吸力管上相应的红色数字。'],
+  sel:()=>'[data-set=hz]',ok:()=>SIM.hist.suction&&!SIM.dragging&&onTarget()},
+ {t:['Choose a timing interval that gives about 5 mL per reading.','选择读数间隔，使每次约入渗 5 mL。'],how:['Pick an <b>Interval</b> from the drop-down. Silt loam ≈ 30 s–2 min, sand 2–5 s, tight clay 30–60 min.','在<b>间隔</b>下拉框中选择。粉质壤土约 30 s–2 min，砂土 2–5 s，密实黏土 30–60 min。'],sel:()=>'[data-set=interval]',ok:()=>SIM.hist.interval},
+ {t:['Prepare a smooth, level spot. On a rough surface, add a thin contact layer of fine sand.','选择平整、水平的测点。表面粗糙时，铺一薄层细砂作为接触层。'],how:['Check <b>Surface</b>. If it is rough, click <b>Apply contact sand</b>. Then click <b>Site ready</b>.','检查<b>地表</b>设置。若为粗糙，点击<b>铺接触砂</b>，然后点击<b>测点就绪</b>。'],sel:()=>(SIM.surface==='rough'&&!SIM.sand)?'[data-act=sand]':'[data-act=siteOk]',ok:()=>SIM.hist.site&&(SIM.surface==='smooth'||SIM.sand)},
+ {t:['Record the starting water volume of the reservoir.','记录储水室的初始水量。'],how:['Read the magnified scale at the bottom of the meniscus, type the value into <b>Starting volume</b>, then click <b>Record</b>.','在放大刻度上读取弯月面最低点，把数值填入<b>初始体积</b>，再点<b>记录</b>。'],sel:()=>'#v0In',ok:()=>SIM.V0!=null},
+ {t:['At time zero, place the infiltrometer with solid contact on the soil.','在零时刻将入渗仪放到土面上，确保接触良好。'],how:['Click <b>Place on soil · start t = 0</b>. Use the speed buttons if the soil is slow.','点击<b>放到土面 · 开始计时 t = 0</b>。土壤入渗慢时可用速度按钮加速。'],sel:()=>'[data-act=place]',ok:()=>SIM.running||SIM.ended},
+ {t:['Record volume at each interval until at least 30–40 mL has infiltrated.','每到一个间隔记录一次体积，直到至少入渗 30–40 mL。'],how:['At each interval the timer pauses. Type the scale reading and press <b>Enter</b>.','每到间隔时计时会暂停。输入刻度读数并按 <b>Enter</b>。'],sel:()=>'#readIn',ok:()=>SIM.V0true!=null&&SIM.readings.length&&(SIM.V0true-SIM.readings[SIM.readings.length-1].vt)>=30},
+ {t:['Lift the instrument and send the data to Data processing (tab 3).','提起仪器，把数据发送到数据处理（第 3 页）。'],how:['Click <b>Stop &amp; lift</b>, then <b>Send to Data processing</b>.','点击<b>停止并提起</b>，再点<b>发送到数据处理</b>。'],sel:()=>SIM.running?'[data-act=stop]':'[data-act=send]',ok:()=>SIM.sent}];
+let stepDone=STEPS.map(()=>false),lastStepSig='';
+function evalSteps(){let changed=false;for(let i=0;i<STEPS.length;i++){if(stepDone[i])continue;if((i===0||stepDone[i-1])&&STEPS[i].ok()){stepDone[i]=true;changed=true;}}
+  const sig=stepDone.join();if(changed||sig!==lastStepSig){lastStepSig=sig;renderSteps();}}
+
+/* ---------- physics ---------- */
+function setupRun(){const s=soil(SIM.soil);const d=dEff();
+  SIM.suctionLost=d<0.3||SIM.stopperLoose;SIM.hEff=SIM.suctionLost?0.05:d;
+  const f={dry:.12,moist:.45,wet:.85}[SIM.moist];const th0=theta(s,SIM.hEff);SIM.thi=SIM.moist==='wet'?th0-(th0-s.thr)*0.12:s.thr+(s.ths-s.thr)*f;
+  SIM.C1=Acoef(s,SIM.hEff)*Kh(s,SIM.hEff);SIM.C2=sorptivity(s,SIM.hEff,SIM.thi);
+  SIM.badContact=SIM.surface==='rough'&&!SIM.sand;
+  SIM.disperse=SIM.waterUsed==='distilled'&&CLAYEY.includes(SIM.soil);
+  if(SIM.fault==='jiggle'){const target=12/(PI*2.25*2.25);let lo=0,hi=1e7;for(let i=0;i<80;i++){const m=(lo+hi)/2;(SIM.C1*m+SIM.C2*Math.sqrt(m)<target)?lo=m:hi=m;}SIM.tBump=lo;}
+}
+const base=t=>SIM.C1*t+SIM.C2*Math.sqrt(t);
+function noise(t){return Math.sin(t*0.37)*0.5+Math.sin(t*1.13+1)*0.3+Math.sin(t*0.071+2)*0.2;}
+function advancePhysics(dt){
+  if(!SIM.running||dt<=0)return;
+  const t0=SIM.t,t1=t0+dt;let dI=base(t1)-base(t0);
+  let m=1;
+  if(SIM.badContact)m*=Math.max(0.05,0.35+0.18*noise(t0));
+  if(SIM.fault==='restrict'&&SIM.I>SIM.Ir)m*=0.3;
+  if(SIM.bumped)m*=0.45;
+  if(SIM.disperse)m*=Math.exp(-SIM.I/1.6);
+  dI*=m;
+  let dV=dI*PI*2.25*2.25;
+  if(SIM.diskLoose)dV+=0.025*dt;
+  if(SIM.tBump!=null&&!SIM.bumped&&t1>=SIM.tBump){SIM.bumped=true;dV+=1.4;flashShake();}
+  if(SIM.resVol-dV<=1.5){dV=Math.max(0,SIM.resVol-1.5);if(!SIM.hist.empty){SIM.hist.empty=true;setMsg('bad','Reservoir nearly empty: air is entering directly. Stop the test.','储水室即将排空：空气直接进入，请停止试验。');}}
+  SIM.resVol-=dV;SIM.I+=dV/(PI*2.25*2.25);SIM.t=t1;SIM.lastFlux=dV/dt;
+}
+function simAdvance(dt){let guard=0;
+  while(dt>1e-9&&guard++<200){
+    if(SIM.awaiting)return;
+    let step=dt;
+    if(SIM.nextRead!=null){const toNext=SIM.nextRead-SIM.t;if(toNext<step)step=Math.max(0,toNext);}
+    if(SIM.tBump!=null&&!SIM.bumped&&SIM.tBump>SIM.t&&SIM.tBump-SIM.t<step)step=SIM.tBump-SIM.t+1e-6;
+    advancePhysics(step);dt-=step;
+    if(SIM.nextRead!=null&&SIM.t>=SIM.nextRead-1e-9)intervalHit();
+  }}
+function intervalHit(){
+  const vt=SIM.resVol;
+  if(SIM.autoRead){recordReading(Math.round(vt*2)/2,vt);}
+  else{SIM.awaiting=true;renderRight();setTimeout(()=>{const i=el('readIn');if(i)i.focus();},30);}
+}
+function recordReading(v,vt){SIM.readings.push({t:Math.round(SIM.nextRead*100)/100,v,vt});SIM.nextRead+=SIM.interval;SIM.awaiting=false;
+  if(!SIM.autoRead)SIM.msg=Math.abs(v-vt)>0.6?{kind:'warn',t:[`You read ${v} mL; the scale shows ${vt.toFixed(1)} mL. Read the bottom of the meniscus at eye level.`,`你读的是 ${v} mL，刻度显示 ${vt.toFixed(1)} mL。请平视读取弯月面最低点。`]}:null;
+  SIM.dirty=true;}
+
+/* ---------- SVG instrument ---------- */
+const NS='http://www.w3.org/2000/svg';
+function svgEl(tag,attrs,parent){const n=document.createElementNS(NS,tag);for(const k in attrs)n.setAttribute(k,attrs[k]);if(parent)parent.appendChild(n);return n;}
+const IY=cm=>G.base-cm*G.k; // instrument-local y (cm above disk bottom)
+function buildInstr(){const sv=el('instr');sv.innerHTML='';
+  const k=G.k,cx=G.cx;
+  // soil block
+  const soilG=svgEl('g',{id:'soilG'},sv);
+  svgEl('rect',{x:0,y:G.base,width:306,height:80,fill:'#8a6a48'},soilG);
+  for(let i=0;i<70;i++)svgEl('circle',{cx:(i*53)%306,cy:G.base+8+(i*29)%70,r:1+(i%3)*0.6,fill:'#6b4f33',opacity:.7},soilG);
+  svgEl('path',{id:'wetBulb',d:'',fill:'#4f3b28',opacity:.75},soilG);
+  svgEl('rect',{id:'sandLayer',x:cx-40,y:G.base-3,width:80,height:3,fill:'#e2cf9a',visibility:'hidden'},soilG);
+  svgEl('text',{id:'soilLbl',x:8,y:G.base+72,'font-size':11,fill:'#f3e7d6'},soilG).textContent='';
+  const ig=svgEl('g',{id:'instG',style:`transform-box:view-box;transform-origin:${cx}px ${IY(16)}px;transition:transform .7s ease`},sv);
+  const rw=3.1*k,riw=2.7*k;
+  // reservoir water (clip)
+  svgEl('clipPath',{id:'resClip'},ig).appendChild(svgEl('rect',{x:cx-riw/2,y:IY(G.res1),width:riw,height:(G.res1-G.res0)*k}));
+  svgEl('clipPath',{id:'chClip'},ig).appendChild(svgEl('rect',{x:cx-riw/2,y:IY(G.ch1),width:riw,height:(G.ch1-G.bar1)*k}));
+  svgEl('rect',{id:'resW',x:cx-riw/2,y:0,width:riw,height:0,fill:'#a9d0f2','clip-path':'url(#resClip)'},ig);
+  svgEl('rect',{id:'chW',x:cx-riw/2,y:0,width:riw,height:0,fill:'#a9d0f2','clip-path':'url(#chClip)'},ig);
+  // tubes outline
+  svgEl('rect',{x:cx-rw/2,y:IY(G.res1),width:rw,height:(G.res1-G.res0)*k,fill:'none',stroke:'#6f7c8c','stroke-width':1.6,rx:2},ig);
+  svgEl('rect',{x:cx-rw/2,y:IY(G.ch1),width:rw,height:(G.ch1-G.bar1)*k,fill:'none',stroke:'#6f7c8c','stroke-width':1.6},ig);
+  // graduations on reservoir
+  for(let v=0;v<=95;v+=2){const y=IY(G.res0+v/G.resA);const L=v%10===0?10:5;svgEl('line',{x1:cx+rw/2-L-2,x2:cx+rw/2-2,y1:y,y2:y,stroke:'#333','stroke-width':v%10===0?1:.6},ig);
+    if(v%10===0&&v>0&&v<=90)svgEl('text',{x:cx+rw/2-14,y:y+3,'font-size':8,'text-anchor':'end',fill:'#333'},ig).textContent=v;}
+  svgEl('text',{x:cx+rw/2-13,y:IY(G.res0+92/G.resA)-2,'font-size':7,'text-anchor':'end',fill:'#333'},ig).textContent='mL';
+  // mariotte tube
+  const mx=cx-0.85*k;
+  svgEl('rect',{x:mx-2.5,y:IY(G.bar1+G.mtTop),width:5,height:(G.bar1+G.mtTop-G.res0-G.mtBot)*k,fill:'rgba(255,255,255,.35)',stroke:'#7d8a99','stroke-width':1},ig);
+  // barrier, foot, disk, stopper
+  svgEl('rect',{x:cx-3.3*k/2,y:IY(G.bar1),width:3.3*k,height:(G.bar1-G.res1)*k,fill:'#1e1f22',rx:2},ig);
+  const dG=svgEl('g',{id:'diskG',style:'transition:transform .5s'},ig);
+  svgEl('path',{d:`M${cx-2.1*k} ${IY(0.3)} L${cx-2.1*k} ${IY(1.6)} L${cx-1.7*k} ${IY(G.res0)} L${cx+1.7*k} ${IY(G.res0)} L${cx+2.1*k} ${IY(1.6)} L${cx+2.1*k} ${IY(0.3)} Z`,fill:'#1e1f22',id:'foot'},dG);
+  svgEl('rect',{id:'diskPlate',x:cx-2.25*k,y:IY(0.3),width:4.5*k,height:0.3*k,fill:'#a7adb5',stroke:'#6d737b'},dG);
+  svgEl('text',{id:'diskOffT',x:cx,y:IY(0.3)+0.3*k+12,'font-size':10,'text-anchor':'middle',fill:'#4a5566',transform:`rotate(180 ${cx} ${IY(0.3)+0.3*k+8})`,visibility:'hidden'},dG).textContent=L('disk removed','圆盘已取下');
+  const stG=svgEl('g',{id:'stopperG',style:'transition:transform .5s'},ig);
+  svgEl('rect',{x:cx-1.7*k,y:IY(G.ch1+0.9),width:3.4*k,height:0.9*k,fill:'#1e1f22',rx:2},stG);
+  svgEl('rect',{x:cx-2.3*k,y:IY(G.ch1+1.15),width:4.6*k,height:0.35*k,fill:'#1e1f22',rx:3},stG);
+  // suction tube (moves with hz) – child of stopper group
+  const stub=svgEl('g',{id:'sTube'},stG);
+  const sx=cx+0.45*k;
+  svgEl('rect',{x:sx-4,y:IY(G.bar1+10.8),width:8,height:10.8*k,fill:'rgba(255,255,255,.55)',stroke:'#5f6b7a','stroke-width':1.2},stub);
+  for(let j=1;j<=7;j++){const y=IY(G.bar1+j);svgEl('line',{x1:sx-4,x2:sx+4,y1:y,y2:y,stroke:'#b3261e','stroke-width':1},stub);
+    svgEl('text',{x:sx+6,y:y+3,'font-size':7.5,fill:'#b3261e'},stub).textContent=j;}
+  // bubbles pools
+  const bg=svgEl('g',{id:'bubG'},ig);
+  for(let i=0;i<24;i++)svgEl('circle',{r:2.2,cx:-50,cy:-50,fill:'#fff',stroke:'#3d8fd6','stroke-width':.8,'data-b':i},bg);
+  // drips
+  svgEl('ellipse',{id:'drip',cx:cx,cy:-50,rx:2.5,ry:3.5,fill:'#3d8fd6'},ig);
+  // labels (static, local)
+  const labG=svgEl('g',{id:'labG'},ig);const lab=(t,y,x2,anchor='end')=>{svgEl('text',{x:x2,y:y,'font-size':10,fill:'#4a5566','text-anchor':anchor},labG).textContent=t;};
+  lab(L('Mariotte','马里奥特'),IY(27.2),cx-1.75*k-4);lab(L('chamber','室'),IY(27.2)+11,cx-1.75*k-4);
+  lab(L('Reservoir','储水室'),IY(12),cx-1.75*k-4);lab(L('Barrier','隔板'),IY(20.6),cx-1.75*k-4);
+  lab(L('Disk','圆盘'),IY(0.6),cx-2.25*k-4);
+  lab(L('Suction','吸力'),IY(37),cx+0.45*k+10,'start');lab(L('control tube','控制管'),IY(37)+11,cx+0.45*k+10,'start');
+  lab(L('Mariotte tube','马里奥特管'),IY(9),cx-1.75*k-4);
+  // overlay for suction level mark
+  svgEl('line',{id:'chTarget',x1:cx-1.75*k,x2:cx+1.75*k,y1:IY(G.bar1+0.75*9.5),y2:IY(G.bar1+0.75*9.5),stroke:'#2e7d32','stroke-width':1.5,'stroke-dasharray':'4 3',visibility:'hidden'},ig);
+  svgEl('text',{id:'chTargetT',x:cx+1.75*k+3,y:IY(G.bar1+0.75*9.5)+3,'font-size':9,fill:'#2e7d32','font-weight':600,visibility:'hidden'},ig).textContent=L('¾ fill','¾ 水位');
+  svgEl('line',{id:'chLevel',x1:cx-riw/2,x2:cx+riw/2,y1:0,y2:0,stroke:'#1d6fb8','stroke-width':1.4},ig);
+  // instrument (non-rotating) callouts
+  svgEl('text',{id:'stateLbl',x:8,y:18,'font-size':12,'font-weight':600,fill:'#0b5670'},sv);
+}
+let bubbles=[];let bubAcc=0;
+function paintInstr(dtReal){
+  const k=G.k,cx=G.cx,riw=2.7*k;const up=SIM.orient==='up';
+  // transform: lift when not on soil
+  const lift=SIM.onSoil?0:(up?-26:0);
+  el('instG').style.transform=`translateY(${lift}px) rotate(${up?0:180}deg)`;
+  el('soilG').style.display=up?'':'none';el('labG').style.display=up?'':'none';
+  el('stopperG').style.transform=SIM.stopper?'':'translate(70px,-40px)';
+  el('diskG').style.transform=SIM.disk?'':'translate(-85px,60px)';el('diskOffT').setAttribute('visibility',SIM.disk?'hidden':'visible');
+  // suction tube position: tip at bar1 + hz
+  el('sTube').setAttribute('transform',`translate(0,${-(SIM.hz-0)*k})`);
+  // reservoir water: upright -> anchored at disk end; inverted -> anchored at barrier end
+  const rh=SIM.resVol/G.resA*k;const rw=el('resW');
+  if(up){rw.setAttribute('y',IY(G.res0)-rh);}else{rw.setAttribute('y',IY(G.res1));}
+  rw.setAttribute('height',rh);
+  const chh=SIM.chFill*9.5*k;const cw=el('chW');
+  if(up){cw.setAttribute('y',IY(G.bar1)-chh);}else{cw.setAttribute('y',IY(G.ch1));}
+  cw.setAttribute('height',chh);
+  const cl=el('chLevel');cl.setAttribute('y1',up?IY(G.bar1)-chh:-99);cl.setAttribute('y2',up?IY(G.bar1)-chh:-99);
+  // bubbles: rate from flux (sim mL/s * speed)
+  const flowing=SIM.running&&!SIM.awaiting&&up&&SIM.resVol>1.6;
+  const rate=flowing?Math.min(14,(SIM.lastFlux||0)*SIM.speed/0.06):0;
+  bubAcc+=rate*dtReal;
+  while(bubAcc>=1){bubAcc-=1;
+    bubbles.push({x:cx-0.85*k+(Math.random()-.5)*3,y:IY(G.mtBot+G.res0),top:IY(G.res0)-rh,v:60+Math.random()*30});
+    if(!SIM.suctionLost&&SIM.chFill>0.05)bubbles.push({x:cx+0.45*k+(Math.random()-.5)*2,y:IY(G.bar1+SIM.hz),top:IY(G.bar1)-chh,v:55+Math.random()*25});}
+  bubbles.forEach(b=>b.y-=b.v*dtReal);bubbles=bubbles.filter(b=>b.y>b.top+2).slice(-24);
+  const nodes=el('bubG').children;for(let i=0;i<nodes.length;i++){const b=bubbles[i];nodes[i].setAttribute('cx',b?b.x:-50);nodes[i].setAttribute('cy',b?b.y:-50);}
+  // drip
+  const dr=el('drip');if(SIM.drip>0){SIM.dripY=(SIM.dripY||0)+120*dtReal;if(SIM.dripY>40)SIM.dripY=0;dr.setAttribute('cy',IY(0)+6+SIM.dripY);}else dr.setAttribute('cy',-50);
+  // wetting bulb
+  const s=soil(SIM.soil);const Vi=Math.max(0,SIM.I*PI*2.25*2.25);
+  if(SIM.onSoil&&Vi>0.05){const dth=Math.max(0.05,theta(s,SIM.hEff)-SIM.thi);const V=Vi/dth;const b=Math.cbrt(V*3/(2*PI*1.69));const a=Math.max(2.25,1.3*b);
+    el('wetBulb').setAttribute('d',`M${cx-a*k} ${G.base} A ${a*k} ${Math.min(b*k,76)} 0 0 0 ${cx+a*k} ${G.base} Z`);}
+  else el('wetBulb').setAttribute('d','');
+  el('sandLayer').setAttribute('visibility',SIM.sand?'visible':'hidden');
+  const showT=!SIM.stopper&&up?'visible':'hidden';el('chTarget').setAttribute('visibility',showT);el('chTargetT').setAttribute('visibility',showT);
+  const so=soil(SIM.soil),MO={dry:['dry','干'],moist:['moist','湿润'],wet:['wet','很湿']},WA={tap:['tap','自来水'],distilled:['distilled','蒸馏水']};
+  el('soilLbl').textContent=L('Soil: ','土壤：')+(LANG==='zh'?so.zh:so.name)+(SIM.surface==='rough'?L(' · rough surface',' · 地表粗糙'):'')+' · '+tx(MO[SIM.moist])+(SIM.waterUsed?L(' · reservoir water: ',' · 储水室用水：')+tx(WA[SIM.waterUsed]):'');
+  el('stateLbl').textContent=!up?L('Inverted (disk end up)','倒置（圆盘端朝上）'):SIM.onSoil?(SIM.running?L('Measuring…','测量中…'):L('On soil','在土面上')):L('Held upright in air','竖直拿在空中');
+}
+/* ---------- magnifier ---------- */
+function buildMag(){const sv=el('mag');sv.innerHTML='';
+  svgEl('rect',{x:40,y:0,width:146,height:300,fill:'#f7fbff',stroke:'#9fb3c6'},sv);
+  svgEl('clipPath',{id:'magClip'},sv).appendChild(svgEl('rect',{x:40,y:0,width:146,height:300}));
+  const g=svgEl('g',{'clip-path':'url(#magClip)'},sv);
+  svgEl('rect',{id:'magW',x:40,y:150,width:146,height:400,fill:'#a9d0f2'},g);
+  svgEl('path',{id:'magMen',d:'',fill:'#a9d0f2'},g);
+  svgEl('path',{id:'magMenL',d:'',fill:'none',stroke:'#2c6fae','stroke-width':1.8},g);
+  const sc=svgEl('g',{id:'magScale'},g);
+  for(let v=0;v<=100;v+=1){const y=-v*14;const L=v%10===0?46:v%5===0?32:20;svgEl('line',{x1:186-L,x2:186,y1:y,y2:y,stroke:'#222','stroke-width':v%5===0?1.4:.9},sc);
+    if(v%5===0)svgEl('text',{x:186-L-4,y:y+4,'font-size':v%10===0?14:11,'text-anchor':'end',fill:'#222','font-weight':v%10===0?600:400},sc).textContent=v;}
+  // eye-level sight line: runs through the meniscus bottom and across the scale
+  svgEl('line',{id:'magEye',x1:0,x2:186,y1:150,y2:150,stroke:'#b3261e','stroke-width':1.2,'stroke-dasharray':'4 3'},sv);
+  svgEl('text',{id:'magEyeT',x:2,y:144,'font-size':10,fill:'#b3261e'},sv).textContent=L('eye','视线');
+  svgEl('path',{id:'magArrow',d:'M113 150 l-5 -9 h10 z',fill:'#b3261e'},sv);
+  const ov=svgEl('g',{id:'magOv',visibility:'hidden'},sv);
+  svgEl('rect',{x:46,y:110,width:134,height:80,rx:6,fill:'#fff',stroke:'#c9a24a'},ov);
+  (LANG==='zh'?['此时不能读数：','只有仪器正立时','刻度读数','才有效']:['No reading now:','the scale reads only','when the instrument','is upright']).forEach((t,i)=>svgEl('text',{x:113,y:130+i*16,'font-size':11.5,'text-anchor':'middle',fill:'#6d4300','font-weight':i?400:600},ov).textContent=t);
+}
+function paintMag(){const v=SIM.resVol;const cy=150;const up=SIM.orient==='up';const wet=v>0.2&&up;
+  el('magScale').setAttribute('transform',`translate(0,${cy+v*14})`);
+  el('magScale').setAttribute('opacity',up?1:0.2);
+  // meniscus: concave; its LOWEST point sits exactly on the reading line y = cy (quadratic midpoint = (P0+2P1+P2)/4)
+  el('magW').setAttribute('y',cy+1);el('magW').setAttribute('visibility',wet?'visible':'hidden');
+  el('magMen').setAttribute('d',wet?`M40 ${cy-8} Q113 ${cy+8} 186 ${cy-8} L186 ${cy+2} L40 ${cy+2} Z`:'');
+  el('magMenL').setAttribute('d',wet?`M40 ${cy-8} Q113 ${cy+8} 186 ${cy-8}`:'');
+  el('magEye').setAttribute('visibility',up?'visible':'hidden');el('magEyeT').setAttribute('visibility',up?'visible':'hidden');el('magArrow').setAttribute('visibility',wet?'visible':'hidden');
+  el('magOv').setAttribute('visibility',up?'hidden':'visible');}
+
+/* ---------- right panel (event-driven render) ---------- */
+function setMsg(kind,en,zh){SIM.msg={kind,t:[en,zh||en]};renderRight();}
+function curStep(){return stepDone.indexOf(false);}
+function renderSteps(){const ul=el('stepList');if(!ul)return;const c=curStep();
+  ul.innerHTML=STEPS.map((s,i)=>`<li class="${stepDone[i]?'done':''} ${i===c?'cur':''}"><span class="ck">${stepDone[i]?'✓':''}</span><span>${i+1}. ${tx(s.t)}</span></li>`).join('');
+  const ci=el('curInstr');if(ci)ci.innerHTML=c<0?L('<b>Test complete.</b> Open tab 3 to process the data, or press Reset to run again.','<b>试验完成。</b>打开第 3 页处理数据，或点击重置再做一次。'):`<b>${L('Step '+(c+1)+':','第 '+(c+1)+' 步：')}</b> ${tx(STEPS[c].t)}<div class="how">👉 ${tx(STEPS[c].how)}</div>`;
+  document.querySelectorAll('#opRight .go').forEach(n=>n.classList.remove('go'));
+  if(c>=0){const t=document.querySelector('#opRight '+STEPS[c].sel());if(t)t.classList.add('go');}
+  const li=ul.children[Math.max(0,c)];if(li)li.scrollIntoView({block:'nearest'});}
+const ITV=[2,5,10,15,30,60,120,300,600,1200,1800,3600];
+const itvLabel=v=>v<60?v+' s':(v/60)+' min';
+function renderRight(){const r=el('opRight');const up=SIM.orient==='up';const d=dEff();
+  const dis=(c)=>c?'':'disabled';
+  const sel=(id,opts,val)=>`<select data-set="${id}">${opts.map(([v,t])=>`<option value="${v}" ${String(v)===String(val)?'selected':''}>${t}</option>`).join('')}</select>`;
+  const ok=onTarget();
+  r.innerHTML=`<div class="rgrid"><div>
+  ${SIM.mystery?`<div class="mystery">${L('<b>Mystery mode.</b> A colleague prepared this instrument. Inspect it, run the test, process the data, then diagnose on tab 4.','<b>神秘模式。</b>同事已准备好这台仪器。请检查仪器、完成试验、处理数据，然后在第 4 页作出诊断。')}</div>`:''}
+  <h4>${L('Procedure','操作步骤')} <span class="src man" style="text-transform:none;letter-spacing:0">${L('Manual §2.1–2.4','手册 §2.1–2.4')}</span></h4>
+  <div class="instr" id="curInstr"></div>
+  <ul class="steps" id="stepList"></ul></div><div>
+  ${SIM.msg?`<div class="msg ${SIM.msg.kind}">${tx(SIM.msg.t)}</div>`:''}
+  <div class="grp" style="border-top:0;margin-top:0;padding-top:0"><div class="gt">${L('Prepare (fill)','准备（注水）')}</div><div class="btnrow">
+    <button class="btn" data-act="stopper" ${dis(!SIM.onSoil)}>${SIM.stopper?L('Remove stopper','取下塞子'):L('Replace stopper','装回塞子')}</button>
+    <button class="btn ${SIM.filling==='chamber'?'down':''}" data-hold="chamber" ${dis(!SIM.stopper&&up)}>${SIM.filling==='chamber'&&latched?L('■ Stop filling','■ 停止注水'):L('💧 Fill chamber (hold)','💧 注水（上室，按住）')}</button>
+    <button class="btn" data-act="pour" ${dis(!SIM.stopper&&up&&SIM.chFill>0)}>${L('Pour some out','倒出一些')}</button>
+    <button class="btn" data-act="tubeDown" ${dis(SIM.stopper&&!SIM.onSoil)}>${L('Tube all the way down','吸力管推到底')}</button>
+    <button class="btn" data-act="invert" ${dis(!SIM.onSoil)}>${up?L('Invert','倒置'):L('Turn upright','翻正')}</button>
+    <button class="btn" data-act="disk" ${dis(!SIM.onSoil)}>${SIM.disk?L('Remove disk','取下圆盘'):L('Replace disk','装回圆盘')}</button>
+    <button class="btn ${SIM.filling==='reservoir'?'down':''}" data-hold="reservoir" ${dis(!SIM.disk&&!up)}>${SIM.filling==='reservoir'&&latched?L('■ Stop filling','■ 停止注水'):L('💧 Fill reservoir (hold)','💧 注水（储水室，按住）')}</button>
+    <button class="btn" data-act="leak" ${dis(up&&!SIM.onSoil&&SIM.resVol>5)}>${L('Leak check (hold vertical)','漏水检查（竖直拿着）')}</button>
+  </div>
+  <div class="gauge"><span>${L('Mariotte chamber','马里奥特室')}</span><div class="gbar"><div class="gband" style="left:70%;width:16%"></div><div class="gfill" data-gauge="ch"></div></div><span class="mono" data-live="gch">0 / 40 mL</span></div>
+  <div class="gauge"><span>${L('Reservoir','储水室')}</span><div class="gbar"><div class="gband" style="left:94.7%;width:5.3%"></div><div class="gfill" data-gauge="res"></div></div><span class="mono" data-live="gres">0 / 95 mL</span></div>
+  <div class="btnrow"><label class="inl">${L('Water','用水')} ${sel('water',[['tap',L('Tap / fresh','自来水 / 淡水')],['distilled',L('Distilled','蒸馏水')]],SIM.water)}</label>
+    <button class="btn" data-act="reseatDisk" ${dis(!SIM.onSoil)}>${L('Reseat disk','重新压紧圆盘')}</button><button class="btn" data-act="reseatStopper" ${dis(!SIM.onSoil)}>${L('Reseat stopper','重新塞紧塞子')}</button>
+    <button class="btn warn" data-act="quick" ${dis(!SIM.onSoil&&!SIM.mystery)}>${L('⏩ Quick-prepare','⏩ 快速准备')}</button></div></div>
+  <div class="grp"><div class="gt">${L('Set up','设置')}</div>
+    <div class="btnrow" style="align-items:center;flex-wrap:nowrap"><label class="inl">${L('Target','目标')} ${sel('sucTarget',[0.5,1,2,3,4,5,6].map(v=>[v,v+' cm']),SIM.sucTarget)}</label>
+    <label class="inl" style="flex:1;margin-right:0">${L('Suction tube','吸力管')} <input type="range" class="slider" data-set="hz" min="0" max="8.5" step="0.1" value="${SIM.hz}" ${dis(SIM.stopper&&!SIM.running)} style="flex:1"></label>
+    <button class="btn" data-act="hzUp" title="${L('lower the tube: +0.1 cm suction','管下移：吸力 +0.1 cm')}" ${dis(SIM.stopper&&!SIM.running)}>▲</button><button class="btn" data-act="hzDn" title="${L('raise the tube: −0.1 cm suction','管上移：吸力 −0.1 cm')}" ${dis(SIM.stopper&&!SIM.running)}>▼</button></div>
+    <div style="font-size:12.5px;margin:-2px 0 4px">${L('Immersion depth = suction ≈','浸入深度 = 吸力 ≈')} <b class="mono" id="dEffLbl" style="color:${ok?'#2e7d32':'#b26a00'}">${sucLabel()}</b>${SIM.stopper&&SIM.chFill>0&&d<0.3?` <span class="pill bad">${L('tube tip above water: no suction control','管口高出水面：无吸力控制')}</span>`:''}${d>7.05&&SIM.hist.suction?` <span class="pill warn">${L('beyond 7 cm range','超出 7 cm 量程')}</span>`:''}</div>
+    <div class="btnrow" style="align-items:center"><label class="inl">${L('Interval','间隔')} ${SIM.hist.interval?sel('interval',ITV.map(v=>[v,itvLabel(v)]),SIM.interval):sel('interval',ITV.map(v=>[v,itvLabel(v)]),'x').replace('<option',`<option value="" selected disabled>${L('choose…','请选择…')}</option><option`)}</label>
+    <label class="inl">${L('Soil','土壤')} ${sel('soil',SOILS.map(s=>[s.id,LANG==='zh'?s.zh:s.name]),SIM.soil)}</label></div>
+    <div class="btnrow" style="align-items:center"><label class="inl">${L('Initial moisture','初始含水')} ${sel('moist',[['dry',L('dry','干')],['moist',L('moist','湿润')],['wet',L('wet (previous wetted zone)','很湿（之前的湿润区）')]],SIM.moist)}</label>
+    <label class="inl">${L('Surface','地表')} ${sel('surface',[['smooth',L('smooth','平整')],['rough',L('rough','粗糙')]],SIM.surface)}</label>
+    <button class="btn" data-act="sand" ${dis(!SIM.onSoil)}>${SIM.sand?L('Remove contact sand','移除接触砂'):L('Apply contact sand','铺接触砂')}</button>
+    <button class="btn" data-act="siteOk" ${dis(!SIM.onSoil&&!SIM.running)}>${L('Site ready ✓','测点就绪 ✓')}</button></div></div>
+  <div class="grp"><div class="gt">${L('Measure','测量')}</div>
+    ${SIM.V0==null?`<div class="btnrow" style="align-items:center"><label class="inl">${L('Starting volume','初始体积')} <input type="number" id="v0In" step="0.5" style="width:80px"> mL</label><button class="btn" data-act="v0" ${dis(up&&SIM.resVol>0&&!SIM.onSoil)}>${L('Record','记录')}</button></div>`:`<div style="font-size:13px">${L('Starting volume','初始体积')} V₀ = <b class="mono">${SIM.V0} mL</b></div>`}
+    ${SIM.awaiting?`<div class="askread"><b>t = ${mmss(SIM.nextRead)}</b> — ${L('read the reservoir now (timer paused):','现在读取储水室刻度（计时已暂停）：')}<div class="btnrow" style="align-items:center"><input type="number" id="readIn" step="0.5" style="width:90px"> mL <button class="btn pri" data-act="read">${L('Record (Enter)','记录（Enter）')}</button></div></div>`:''}
+    <div class="btnrow">
+      <button class="btn pri" data-act="place" ${dis(up&&!SIM.onSoil&&SIM.resVol>5&&SIM.disk&&!SIM.ended)}>${L('Place on soil · start t = 0','放到土面 · 开始计时 t = 0')}</button>
+      <button class="btn" data-act="bump" ${dis(SIM.running)}>${L('Bump instrument','碰撞仪器')}</button>
+      <button class="btn" data-act="stop" ${dis(SIM.running)}>${L('Stop &amp; lift','停止并提起')}</button>
+      <button class="btn pri" data-act="send" ${dis(SIM.readings.length>=3)}>${L('Send to Data processing →','发送到数据处理 →')}</button>
+      <button class="btn" data-act="reset">${L('Reset','重置')}</button></div>
+    <div class="btnrow"><label class="inl"><input type="checkbox" data-set="autoRead" ${SIM.autoRead?'checked':''}> ${L('Auto-read at each interval','每个间隔自动读数')}</label>
+      <label class="inl"><input type="checkbox" data-set="showTrue" ${SIM.showTrue?'checked':''}> ${L('Instructor: show true reading','教师模式：显示真实读数')}</label></div>
+    <div id="readTable">${SIM.readings.length?`<table class="t"><tr><th>#</th><th>t (s)</th><th>${L('Volume (mL)','体积 (mL)')}</th><th>${L('Infiltrated (mL)','已入渗 (mL)')}</th></tr>${SIM.V0!=null?`<tr><td>0</td><td>0</td><td>${SIM.V0}</td><td>0</td></tr>`:''}${SIM.readings.map((r,i)=>`<tr><td>${i+1}</td><td>${r.t}</td><td>${r.v}</td><td>${(SIM.V0-r.v).toFixed(1)}</td></tr>`).join('')}</table>`:''}</div>
+  </div></div></div>`;
+  renderSteps();
+  const rt=el('readTable');if(rt)rt.scrollTop=rt.scrollHeight;
+}
+function sucLabel(){return dEff().toFixed(1)+' cm '+(onTarget()?L('✓ on target','✓ 已达目标'):L('(target '+SIM.sucTarget+' cm)','（目标 '+SIM.sucTarget+' cm）'));}
+function renderSpeed(){el('speedRow').innerHTML=[1,5,20,100,500,2000].map(v=>`<button class="btn ${SIM.speed===v?'on':''}" data-speed="${v}">${v}×</button>`).join('');}
+
+/* ---------- actions ---------- */
+function act(a){const up=SIM.orient==='up';SIM.msg=null;
+  switch(a){
+  case 'stopper':
+    if(SIM.stopper){SIM.stopper=false;SIM.hist.stopOff=true;if(!up&&SIM.chFill>0){SIM.chFill=0;setMsg('bad','Stopper removed while inverted: the Mariotte chamber water poured out.','倒置状态下取下塞子：马里奥特室的水全部倒出来了。');return;}}
+    else{SIM.stopper=true;}
+    break;
+  case 'tubeDown':SIM.hz=0.2;break;
+  case 'hzUp':case 'hzDn':SIM.hz=Math.max(0,Math.min(8.5,Math.round((SIM.hz+(a==='hzUp'?-0.1:0.1))*10)/10));SIM.hist.suction=true;break;
+  case 'invert':
+    if(up){SIM.orient='inv';if(!SIM.stopper&&SIM.chFill>0){SIM.chFill=0;setMsg('bad','Inverted with the stopper off: the chamber water spilled. Refill it.','未装塞子就倒置：上室的水洒了，请重新注水。');return;}}
+    else{SIM.orient='up';if(!SIM.disk&&SIM.resVol>0){SIM.resVol=0;setMsg('bad','Turned upright with the disk removed: the reservoir drained. Invert, refill, and replace the disk first.','未装圆盘就翻正：储水室的水流光了。请先倒置、重新注水并装回圆盘。');return;}}
+    break;
+  case 'disk':
+    if(SIM.disk){SIM.disk=false;if(up&&SIM.resVol>0){SIM.resVol=0;setMsg('bad','Disk removed while upright: the reservoir water ran out. Invert first.','正立状态下取下圆盘：储水室的水流光了。请先倒置。');return;}}
+    else{SIM.disk=true;}
+    break;
+  case 'leak':
+    SIM.leakSeen=true;SIM.drip=(SIM.diskLoose||SIM.stopperLoose)?1:0;
+    if(SIM.drip)setMsg('bad','Water is dripping from the disk. Something is not sealed. Check that the disk is firmly in place and the stopper is seated.','圆盘在滴水，某处没有密封好。检查圆盘是否装牢、塞子是否塞紧。');
+    else setMsg('ok','No drips: the infiltrometer is sealed and ready.','没有滴水：入渗仪已密封，可以使用。');
+    return;
+  case 'reseatDisk':SIM.diskLoose=false;if(SIM.drip&&!SIM.stopperLoose)SIM.drip=0;SIM.leakSeen=false;setMsg('ok','Disk pushed firmly into place. Repeat the leak check.','圆盘已压紧，请重新做漏水检查。');return;
+  case 'reseatStopper':SIM.stopperLoose=false;if(SIM.drip&&!SIM.diskLoose)SIM.drip=0;SIM.leakSeen=false;setMsg('ok','Stopper reseated. Repeat the leak check.','塞子已重新塞紧，请重新做漏水检查。');return;
+  case 'sand':SIM.sand=!SIM.sand;break;
+  case 'siteOk':if(SIM.surface==='rough'&&!SIM.sand){setMsg('warn','The surface is rough. Apply a thin layer of contact sand first, otherwise the disk will not make good contact.','地表粗糙。请先铺一薄层接触砂，否则圆盘接触不良。');return;}
+    SIM.hist.site=true;setMsg('ok','Site prepared: smooth, level spot'+(SIM.sand?' with a thin contact-sand layer':'')+'.','测点已准备好：平整水平'+(SIM.sand?'，已铺薄层接触砂':'')+'。');return;
+  case 'pour':SIM.chFill=Math.max(0,SIM.chFill-0.0625);SIM.hist.over=false;break;
+  case 'quick':quickPrepare(false);return;
+  case 'v0':{const v=parseFloat(el('v0In').value);if(!isFinite(v)){setMsg('warn','Type the reading shown on the magnified scale.','请输入放大刻度上显示的读数。');return;}
+    SIM.V0=v;SIM.V0true=SIM.resVol;if(Math.abs(v-SIM.resVol)>0.6)setMsg('warn',`Starting volume entered as ${v} mL; the scale shows ${SIM.resVol.toFixed(1)} mL. Read the bottom of the meniscus.`,`初始体积输入为 ${v} mL，刻度显示 ${SIM.resVol.toFixed(1)} mL。请读弯月面最低点。`);break;}
+  case 'place':
+    if(SIM.V0==null){SIM.V0=Math.round(SIM.resVol*2)/2;SIM.V0true=SIM.resVol;setMsg('warn','You did not record the starting volume. It was recorded automatically this time; in the field it would be lost.','你没有记录初始体积。这次已自动记录；在野外这个数据就丢失了。');}
+    if(SIM.diskLoose||SIM.stopperLoose)SIM.drip=0;
+    SIM.onSoil=true;SIM.running=true;SIM.ended=false;SIM.t=0;SIM.I=0;SIM.readings=[];SIM.nextRead=SIM.interval;SIM.bumped=false;SIM.hist.empty=false;
+    setupRun();if(!SIM.hist.site)SIM.hist.site=true;
+    if(SIM.suctionLost)SIM.hist.lostAtStart=true;
+    break;
+  case 'bump':SIM.tBump=SIM.t+0.01;break;
+  case 'read':{const v=parseFloat(el('readIn').value);if(!isFinite(v))return;recordReading(v,SIM.resVol);renderRight();return;}
+  case 'stop':SIM.running=false;SIM.ended=true;SIM.awaiting=false;SIM.onSoil=false;SIM.nextRead=null;setMsg('ok','Test stopped. Send the data to tab 3, or Reset to run again.','试验已停止。把数据发送到第 3 页，或点击重置再做一次。');return;
+  case 'send':sendToData();return;
+  case 'reset':{const keep={soil:SIM.soil,moist:SIM.moist,surface:SIM.surface,water:SIM.water,interval:SIM.interval,speed:SIM.speed,autoRead:SIM.autoRead,showTrue:SIM.showTrue};
+    SIM=Object.assign(freshSim(),keep);stepDone=STEPS.map(()=>false);M.active=false;latched=false;break;}
+  }
+  renderRight();}
+function quickPrepare(mystery){
+  Object.assign(SIM,{orient:'up',stopper:true,disk:true,chFill:0.75,resVol:95,waterUsed:SIM.water,leakSeen:!mystery,drip:0,onSoil:false,running:false,ended:false,V0:null,V0true:null,readings:[],nextRead:null,sent:false});
+  SIM.sucTarget=2;SIM.hz=SIM.chFill*9.5-2;SIM.hist={stopOff:true,suction:!mystery,interval:!mystery,site:!mystery};
+  stepDone=STEPS.map((_,i)=>i<(mystery?8:11));
+  if(!mystery)setMsg('ok','Instrument prepared: chamber ¾ full, reservoir 95 mL, suction 2 cm, leak-checked. Record the starting volume next.','仪器已准备好：上室 ¾ 满，储水室 95 mL，吸力 2 cm，已检漏。下一步记录初始体积。');else renderRight();}
+function sendToData(){if(SIM.V0==null)return;
+  D.rows=[{t:0,v:SIM.V0,inc:true},...SIM.readings.map(r=>({t:r.t,v:r.v,inc:true}))];
+  const dd=Math.round(dEff()*10)/10;D.soil=SIM.soil;D.r=2.25;D.suc=dd>=0.5?Math.min(dd,7):2;const s=soil(SIM.soil);
+  D.src=[`From simulator run: ${s.name}, suction-tube setting ${dd.toFixed(1)} cm${dd<0.5?' (tip above water, so 2 cm nominal was entered)':''}, interval ${SIM.interval} s${SIM.mystery?' (mystery test)':''}.`,
+         `来自模拟试验：${s.zh}，吸力管设定 ${dd.toFixed(1)} cm${dd<0.5?'（管口高于水面，已按名义值 2 cm 输入）':''}，间隔 ${SIM.interval} s${SIM.mystery?'（神秘故障试验）':''}。`];
+  SIM.sent=true;M.processed=true;evalSteps();renderRight();dSync();showTab('data');}
+function flashShake(){const s=el('instr');s.classList.remove('shake');void s.offsetWidth;s.classList.add('shake');setMsg('warn','The instrument was bumped: contact with the soil was disturbed.','仪器被碰了一下：与土壤的接触受到扰动。');}
+
+/* delegated events */
+document.addEventListener('click',e=>{
+  const sp=e.target.closest('[data-speed]');if(sp){SIM.speed=+sp.dataset.speed;renderSpeed();return;}
+  const a=e.target.closest('[data-act]');if(!a||a.disabled)return;const v=a.dataset.act;
+  if(v.startsWith('d:'))return dAct(v.slice(2));if(v.startsWith('r:'))return rCalc();if(v.startsWith('m:'))return mAct(v.slice(2),a.dataset.arg);
+  act(v);});
+document.addEventListener('input',e=>{const s=e.target.closest('[data-set]');if(!s)return;
+  if(s.dataset.set==='hz'){SIM.hz=+s.value;SIM.hist.suction=true;updateSuctionLabel();return;}});
+function updateSuctionLabel(){const l=el('dEffLbl');if(!l)return;l.textContent=sucLabel();l.style.color=onTarget()?'#2e7d32':'#b26a00';}
+document.addEventListener('change',e=>{const s=e.target.closest('[data-set]');if(!s)return;const k=s.dataset.set;
+  if(k==='hz'){renderRight();return;}
+  if(s.type==='checkbox')SIM[k]=s.checked;else SIM[k]=(k==='interval'||k==='sucTarget')?+s.value:s.value;
+  if(k==='interval'){SIM.hist.interval=true;if(SIM.running&&!SIM.awaiting){SIM.nextRead=(SIM.readings.length?SIM.readings[SIM.readings.length-1].t:0)+SIM.interval;if(SIM.nextRead<=SIM.t)SIM.nextRead=SIM.t+SIM.interval;}}
+  if(k==='surface'||k==='soil'||k==='moist')SIM.hist.site=k==='surface'?true:SIM.hist.site;
+  if(k==='water'&&SIM.resVol>0)SIM.msg={kind:'warn',t:['Water type applies the next time you fill the reservoir.','用水类型将在下次给储水室注水时生效。']};
+  renderRight();});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'){if(e.target.id==='readIn'){act('read');e.preventDefault();}else if(e.target.id==='v0In'){act('v0');e.preventDefault();}}});
+// hold-to-fill
+let latched=false,holdT0=0;
+document.addEventListener('pointerdown',e=>{if(e.target.closest('[data-set=hz]'))SIM.dragging=true;},true);
+window.addEventListener('pointerup',()=>{if(SIM.dragging){SIM.dragging=false;SIM.dirty=true;}});
+document.addEventListener('pointerdown',e=>{const h=e.target.closest('[data-hold]');if(!h||h.disabled)return;e.preventDefault();
+  if(latched&&SIM.filling===h.dataset.hold){latched=false;SIM.filling=null;SIM.dirty=true;return;}   // second tap stops
+  latched=false;SIM.filling=h.dataset.hold;holdT0=performance.now();h.classList.add('down');
+  if(SIM.filling==='reservoir')SIM.waterUsed=SIM.water;});
+['pointerup','pointercancel'].forEach(ev=>window.addEventListener(ev,()=>{if(!SIM.filling||latched)return;
+  if(performance.now()-holdT0<300){latched=true;SIM.dirty=true;return;}   // short tap: keep filling until tapped again
+  SIM.filling=null;SIM.dirty=true;}));
+
+/* ---------- main loop ---------- */
+let last=performance.now();
+function loop(now){const dtReal=Math.min(0.1,(now-last)/1000);last=now;
+  if(SIM.filling==='chamber'&&!SIM.stopper&&SIM.orient==='up'){SIM.chFill=Math.min(1,SIM.chFill+0.09*dtReal);if(SIM.chFill>0.86&&!SIM.hist.over){SIM.hist.over=true;SIM.msg={kind:'warn',t:['Over ¾ full: the top of the Mariotte tube will flood. Stop filling and click <b>Pour some out</b>.','超过 ¾：马里奥特管顶端会被淹没。请停止注水并点击<b>倒出一些</b>。']};SIM.dirty=true;}}
+  if(SIM.filling==='reservoir'&&!SIM.disk&&SIM.orient==='inv')SIM.resVol=Math.min(95,SIM.resVol+12*dtReal);
+  if(SIM.filling&&((SIM.filling==='chamber'&&SIM.chFill>=1)||(SIM.filling==='reservoir'&&SIM.resVol>=95))){SIM.filling=null;latched=false;SIM.dirty=true;}
+  // leaks in air
+  const leaking=SIM.orient==='up'&&!SIM.onSoil&&SIM.disk&&SIM.resVol>0.5&&(SIM.diskLoose||SIM.stopperLoose);SIM.drip=leaking?1:0;
+  if(leaking)SIM.resVol=Math.max(0,SIM.resVol-(SIM.stopperLoose?0.35:0.12)*dtReal);
+  if(SIM.dirty){SIM.dirty=false;renderRight();}
+  if(SIM.running)simAdvance(dtReal*SIM.speed);
+  evalSteps();paintInstr(dtReal);paintMag();paintLive();
+  requestAnimationFrame(loop);}
+function paintLive(){const put=(k,v)=>{const n=document.querySelector(`[data-live="${k}"]`);if(n&&n.textContent!==v)n.textContent=v;};
+  put('clock',mmss(SIM.t));put('next',SIM.nextRead!=null?mmss(SIM.nextRead):'—');put('suct',dEff().toFixed(1)+' cm');
+  const lr=SIM.readings[SIM.readings.length-1];put('infil',SIM.V0!=null&&lr?(SIM.V0-lr.v).toFixed(1)+' mL':'—');
+  put('truev',SIM.showTrue?SIM.resVol.toFixed(2)+' mL':L('hidden','隐藏'));
+  put('gch',(SIM.chFill*40).toFixed(0)+' / 40 mL');put('gres',SIM.resVol.toFixed(0)+' / 95 mL');
+  const gc=document.querySelector('[data-gauge=ch]');if(gc)gc.style.width=(SIM.chFill*100).toFixed(1)+'%';
+  const gr=document.querySelector('[data-gauge=res]');if(gr)gr.style.width=(SIM.resVol/95*100).toFixed(1)+'%';}
+
+/* ---------- fit-to-screen zoom (operate tab) ---------- */
+let W0=0,H0=0;
+function fitZoom(){const st=el('opStage');if(curTab!=='operate')return;st.style.zoom='';
+  if(innerWidth<900)return;const op=st.firstElementChild;W0=op.scrollWidth;H0=op.scrollHeight+90;
+  const head=document.querySelector('header').offsetHeight;
+  const z=Math.max(.6,Math.min(1,(innerHeight-head-30)/H0,(innerWidth-40)/W0));st.style.zoom=z.toFixed(3);}
+addEventListener('resize',fitZoom);
+
+/* ================= DATA PROCESSING ================= */
+const D={rows:[],soil:'silt loam',r:2.25,suc:2,src:''};
+const SUCS=[0.5,1,1.5,2,2.5,3,3.5,4,4.5,5,5.5,6,6.5,7];
+function buildDSoil(){const sel=el('dSoil');sel.innerHTML='';SOILS.forEach(s=>sel.add(new Option(LANG==='zh'?s.zh+' / '+s.name:s.name,s.id)));sel.value=D.soil;}
+function buildRMeth(){const v=el('rMeth').value||'SL';el('rMeth').innerHTML=`<option value="SL">${L('SL: slope of I vs √t through origin (manual)','SL：I–√t 过原点直线的斜率（手册方法）')}</option><option value="CL">${L('CL: intercept of I/√t vs √t','CL：I/√t–√t 直线的截距')}</option>`;el('rMeth').value=v;}
+buildDSoil();buildRMeth();
+function dSync(){el('dDev').value=String(D.r);el('dSoil').value=D.soil;
+  const sel=el('dSuc');sel.innerHTML='';const list=[...new Set([...SUCS,D.suc])].sort((a,b)=>a-b);list.forEach(v=>sel.add(new Option(v+' cm',v)));sel.value=String(D.suc);
+  el('dSrc').textContent=tx(D.src);dTable();dRecalc();}
+['dDev','dSoil','dSuc'].forEach(i=>el(i).addEventListener('change',()=>{D.r=+el('dDev').value;D.soil=el('dSoil').value;D.suc=+el('dSuc').value;dRecalc();}));
+function dTable(){el('dataTbl').innerHTML=`<table class="t"><tr><th>${L('Use','使用')}</th><th>${L('Time (s)','时间 (s)')}</th><th>√t</th><th>${L('Volume (mL)','体积 (mL)')}</th><th>${L('Infilt (cm)','入渗 (cm)')}</th></tr>
+  ${D.rows.map((r,i)=>`<tr class="${r.inc?'':'ex'}" data-row="${i}"><td><input type="checkbox" data-c="inc" ${r.inc?'checked':''} style="width:auto"></td><td><input type="number" data-c="t" value="${r.t}"></td><td class="mono" data-o="sq"></td><td><input type="number" data-c="v" value="${r.v}" step="0.5"></td><td class="mono" data-o="I"></td></tr>`).join('')}</table>`;}
+el('dataTbl').addEventListener('input',e=>{const tr=e.target.closest('tr[data-row]');if(!tr)return;const r=D.rows[+tr.dataset.row];const c=e.target.dataset.c;
+  if(c==='inc'){r.inc=e.target.checked;tr.classList.toggle('ex',!r.inc);}else{const v=parseFloat(e.target.value);r[c]=isFinite(v)?v:null;}dRecalc();});
+function fitZhang(pts){let a11=0,a12=0,a22=0,b1=0,b2=0;pts.forEach(({t,I})=>{const s=Math.sqrt(t);a11+=t*t;a12+=t*s;a22+=t;b1+=t*I;b2+=s*I;});
+  const det=a11*a22-a12*a12;if(Math.abs(det)<1e-12)return null;const C1=(b1*a22-b2*a12)/det,C2=(a11*b2-a12*b1)/det;
+  const mean=pts.reduce((s,p)=>s+p.I,0)/pts.length;let ssr=0,sst=0;pts.forEach(({t,I})=>{const f=C1*t+C2*Math.sqrt(t);ssr+=(I-f)**2;sst+=(I-mean)**2;});
+  return{C1,C2,r2:sst>0?1-ssr/sst:NaN};}
+let lastFit=null;
+const KCLS={'Very high':'很高','High':'高','Moderately high':'中等偏高','Moderately low':'中等偏低','Low':'低','Very low':'很低'};
+function dRecalc(){const s=soil(D.soil),r0=D.r,area=PI*r0*r0;const sN=LANG==='zh'?s.zh:s.name;
+  const V0=D.rows.length?D.rows[0].v:null;
+  const all=D.rows.map(r=>(r.t!=null&&r.v!=null&&V0!=null)?{t:r.t,I:(V0-r.v)/area,inc:r.inc}:null);
+  document.querySelectorAll('#dataTbl tr[data-row]').forEach(tr=>{const p=all[+tr.dataset.row];tr.querySelector('[data-o=sq]').textContent=p?Math.sqrt(p.t).toFixed(2):'';tr.querySelector('[data-o=I]').textContent=p?p.I.toFixed(3):'';});
+  const pts=all.filter(p=>p&&p.inc);const fit=pts.length>=3?fitZhang(pts):null;lastFit=fit;
+  const A=Acoef(s,D.suc,r0);const K=fit?fit.C1/A:NaN;
+  // chart
+  if(curTab==='data'){const cv=el('fitChart');watchChart(cv,dRecalc);const P=all.filter(Boolean);
+    const xmax=Math.max(5,...P.map(p=>Math.sqrt(p.t)))*1.08,ymax=Math.max(0.2,...P.map(p=>p.I))*1.15;
+    const ser=[{kind:'dot',pts:P.map(p=>[Math.sqrt(p.t),p.I]),color:'#0f6e8c',hollow:P.map(p=>!p.inc)}];
+    if(fit){const c=[];for(let i=0;i<=80;i++){const x=xmax*i/80;c.push([x,fit.C1*x*x+fit.C2*x]);}ser.push({kind:'line',pts:c,color:'#c2570c',w:2});}
+    chart(cv,{x:[0,xmax],y:[Math.min(0,...P.map(p=>p.I)),ymax],xlab:L('Square root of time  √t (s½)','时间平方根 √t (s½)'),ylab:L('Cumulative infiltration I (cm)','累积入渗量 I (cm)'),series:ser,
+      note:fit?[`y = ${fit.C1.toFixed(5)}x² + ${fit.C2.toFixed(4)}x`,`r² = ${fit.r2.toFixed(5)}`]:[L('Need ≥ 3 included points','至少需要 3 个参与拟合的点')],yf:v=>v.toFixed(2)});}
+  // results
+  const totalV=pts.length?Math.max(...pts.map(p=>p.I))*area:0;
+  const Kd=fit&&s.n<1.35?dohnalK(fit.C1,s,D.suc,r0):null;
+  el('dRes').innerHTML=`<h4 style="margin-top:0">${L('Results','计算结果')}</h4>
+   <div class="kv"><b>${L('C₁ (t-coefficient)','C₁（t 项系数）')}</b><span class="mono">${fit?sci(fit.C1,4)+' cm s⁻¹':'—'}</span>
+   <b>${L('C₂ (√t-coefficient)','C₂（√t 项系数）')}</b><span class="mono">${fit?sci(fit.C2,4)+' cm s⁻½':'—'}</span>
+   <b>r²</b><span class="mono">${fit?fit.r2.toFixed(5):'—'}</span>
+   <b>A</b><span class="mono">${A.toFixed(3)}</span></div>
+   <div style="margin-top:10px" class="lbl">${L('Hydraulic conductivity','导水率')} K(h = −${D.suc} cm)</div>
+   <div class="big">${fit?sci(K,3)+' cm/s':'—'}</div>
+   ${fit&&K>0?`<div class="kv" style="margin-top:4px"><b>m/s</b><span class="mono">${sci(K/100,3)}</span><b>mm/h</b><span class="mono">${(K*36000).toPrecision(3)}</span><b>${L('cm/day','cm/天')}</b><span class="mono">${(K*86400).toPrecision(3)}</span><b>µm/s</b><span class="mono">${(K*1e4).toPrecision(3)}</span></div>`:''}
+   ${Kd!=null?`<div class="note blue" style="margin-top:8px">${L(`n = ${s.n} &lt; 1.35. The Dohnal et al. (2010) correction (Manual Eq. 9) gives <b class="mono">K = ${sci(Kd,3)} cm/s</b> and is recommended for this texture. The macro does not apply it.`,`n = ${s.n} &lt; 1.35。按 Dohnal 等 (2010) 修正式（手册式 9）得 <b class="mono">K = ${sci(Kd,3)} cm/s</b>，建议该质地采用此值。宏表未采用此修正。`)}</div>`:''}`;
+  el('dSteps').innerHTML=`<h4 style="margin-top:0">${L('Worked calculation','计算过程')}</h4><div class="steps2">
+   <div>r₀ = ${r0} cm → ${L('area','面积')} = π r₀² = ${area.toFixed(3)} cm²</div>
+   <div>I = (V₀ − V) / ${area.toFixed(3)}</div>
+   <div>${L(`Fit: I = C₁·t + C₂·√t (no intercept, ${pts.length} pts)`,`拟合：I = C₁·t + C₂·√t（无截距，${pts.length} 个点）`)}</div>
+   <div>α = ${s.a}, n = ${s.n}, h₀ = −${D.suc} cm</div>
+   <div>${L('exponent factor','指数系数')} = ${s.n>=1.9?'2.92 (n ≥ 1.9)':'7.5 (n < 1.9)'}</div>
+   <div>A = 11.65(n⁰·¹−1)·exp[${s.n>=1.9?'2.92':'7.5'}(n−1.9)αh₀] / (αr₀)⁰·⁹¹</div>
+   <div>&nbsp;&nbsp;= ${(11.65*(Math.pow(s.n,0.1)-1)).toFixed(4)} × ${Math.exp((s.n>=1.9?2.92:7.5)*(s.n-1.9)*s.a*(-D.suc)).toFixed(4)} / ${Math.pow(s.a*r0,0.91).toFixed(4)} = <b>${A.toFixed(3)}</b></div>
+   <div>K = C₁ / A = ${fit?sci(fit.C1,4)+' / '+A.toFixed(3)+' = <b>'+sci(K,3)+' cm/s</b>':'—'}</div></div>`;
+  // meaning + diagnostics
+  const diag=[];
+  if(fit){
+    if(fit.C1<0)diag.push(['bad',L('C₁ is negative, so K is negative, which is physically impossible. Likely causes: a shallow restricting layer, or the infiltrometer was moved during the run. Rerun the test (Manual Table 3).','C₁ 为负，K 也为负，这在物理上不可能。可能原因：浅层存在阻水层，或测量过程中仪器被移动。请重新测量（手册表 3）。')]);
+    if(fit.r2<0.98)diag.push(['warn',L(`r² = ${fit.r2.toFixed(3)}: a poor fit. Look for jumps (a bump, a misread value) or erratic contact.`,`r² = ${fit.r2.toFixed(3)}：拟合较差。检查数据是否有跳变（碰撞、读错）或接触不稳定。`)]);
+    if(totalV<30)diag.push(['warn',L(`Only ${totalV.toFixed(1)} mL infiltrated. The manual asks for at least 30–40 mL.`,`仅入渗 ${totalV.toFixed(1)} mL，手册要求至少 30–40 mL。`)]);
+    if(pts.length<6)diag.push(['warn',L('Fewer than 6 points: the quadratic fit is poorly constrained. Aim for ~5 mL per interval.','少于 6 个点：二次拟合约束不足。每个间隔宜入渗约 5 mL。')]);
+    if(fit.C2<0)diag.push(['warn',L('C₂ (sorptivity term) is negative: the early data are inconsistent. Check the starting volume and the first readings.','C₂（吸渗项）为负：初期数据不一致。检查初始体积和前几个读数。')]);
+    const sted=pts.slice(1).map(p=>p.I*area);if(sted.length&&sted[0]>15)diag.push(['warn',L('More than 15 mL infiltrated before the first reading: the interval is too long for this soil.','第一次读数前已入渗超过 15 mL：对该土壤来说间隔太长。')]);
+    if(!diag.length)diag.push(['ok',L('Data pass the basic checks: positive C₁, good fit, enough volume.','数据通过基本检查：C₁ 为正、拟合良好、入渗量充足。')]);}
+  const kc=fit&&K>0?ksatClass(K):null;const Kexp=Kh(s,D.suc);
+  const pill=k=>k==='ok'?L('OK','通过'):k==='warn'?L('Check','注意'):L('Problem','问题');
+  el('dMeaning').innerHTML=`<h4 style="margin-top:0">${L('What the result means','结果的含义')}</h4>
+   ${fit&&K>0?`<p>${L(`K(−${D.suc} cm) = <b>${(K*36000).toPrecision(3)} mm/h</b>. Under a ${D.suc} cm tension, this soil's <b>matrix</b> passes about ${(K*36000).toPrecision(2)} mm of water per hour under a unit gradient. Pores wider than ~${(1.49/D.suc).toFixed(2)} mm radius were excluded.`,
+       `K(−${D.suc} cm) = <b>${(K*36000).toPrecision(3)} mm/h</b>。在 ${D.suc} cm 吸力下、单位水力梯度时，该土壤<b>基质</b>每小时约通过 ${(K*36000).toPrecision(2)} mm 水。半径大于约 ${(1.49/D.suc).toFixed(2)} mm 的孔隙已被排除。`)}</p>
+   <div class="grid2" style="gap:12px"><div><b>${L('Indicative class:','参考等级：')}</b> <span class="pill ${kc[0].includes('low')||kc[0]==='Low'?'warn':'ok'}">${L(kc[0],KCLS[kc[0]])}</span> <span style="font-size:12.5px;color:var(--mute)">(${kc[1]}, ${L('USDA K<sub>sat</sub> classes, indicative only, since K(h) ≤ K<sub>s</sub>','USDA 饱和导水率分级，仅供参考，因为 K(h) ≤ K<sub>s</sub>')})</span></div>
+   <div><b>${L(`Texture-typical K(−${D.suc} cm):`,`该质地典型 K(−${D.suc} cm)：`)}</b> <span class="mono">${sci(Kexp,2)} cm/s</span>. ${L(`Your value is <b>${(K/Kexp).toPrecision(2)}×</b> that (Carsel &amp; Parrish class mean, ${sN}).`,`你的结果是它的 <b>${(K/Kexp).toPrecision(2)} 倍</b>（Carsel &amp; Parrish 类别均值，${sN}）。`)}</div></div>
+   <p style="font-size:13.5px;margin-top:8px">${L('Use it to compare sites and treatments: compaction, tillage, burn severity, vegetation, or bioretention media ageing. Large departures from the texture-typical value point to structure, compaction, crusting or repellency. They can also come from a wrong texture class, since A depends strongly on α and n.','可用于比较不同场地和处理：压实、耕作、火烧程度、植被、生物滞留介质老化等。与质地典型值相差很大时，说明存在土壤结构、压实、结皮或斥水性等影响；也可能是质地选错了，因为 A 强烈依赖于 α 和 n。')}</p>`:`<p>${L('Enter or load data with a positive C₁.','请输入或载入 C₁ 为正的数据。')}</p>`}
+   <h4>${L('Data checks','数据检查')}</h4><ul class="diag" style="padding-left:18px">${diag.map(([k,t])=>`<li><span class="pill ${k}">${pill(k)}</span> ${t}</li>`).join('')}</ul>`;
+}
+function dAct(a){
+  if(a==='manual'){D.rows=[[0,95],[30,89],[60,86],[90,83],[120,80],[150,77],[180,75],[210,73],[240,71],[270,69],[300,67]].map(([t,v])=>({t,v,inc:true}));
+    D.soil='silt loam';D.suc=2;D.r=2.25;
+    D.src=['Manual Table 1 sample data with the manual\'s example soil (silt loam, 2 cm). The manual rounds C₁ to 0.0028, which gives 3.53×10⁻⁴ cm/s; the unrounded fit gives 3.39×10⁻⁴. The macro file defaults to loamy sand at 1 cm for the same data, which gives 9.63×10⁻⁴ cm/s.',
+           '手册表 1 示例数据，采用手册算例的土壤（粉质壤土，2 cm）。手册将 C₁ 取整为 0.0028，得 3.53×10⁻⁴ cm/s；不取整的拟合结果为 3.39×10⁻⁴。宏表文件对同一数据默认使用壤质砂土、1 cm，得 9.63×10⁻⁴ cm/s。'];dSync();}
+  if(a==='clear'){D.rows=[{t:0,v:null,inc:true}];D.src='';dSync();}
+  if(a==='add'){const l=D.rows[D.rows.length-1];D.rows.push({t:l&&l.t!=null?l.t+(D.rows.length>1?D.rows[1].t-D.rows[0].t:30):0,v:null,inc:true});dTable();dRecalc();}
+  if(a==='paste'){const rows=el('pasteBox').value.trim().split(/\r?\n/).map(l=>l.trim().split(/[\s,;]+/).map(Number)).filter(r=>r.length>=2&&isFinite(r[0])&&isFinite(r[1]));
+    if(rows.length){D.rows=rows.map(([t,v])=>({t,v,inc:true}));D.src=['Pasted data.','粘贴的数据。'];dSync();}}
+  if(a==='csv'){const s=soil(D.soil),A=Acoef(s,D.suc,D.r),area=PI*D.r*D.r,V0=D.rows[0]?.v;
+    let c='time_s,sqrt_t,volume_mL,infilt_cm,included\n'+D.rows.map(r=>`${r.t},${Math.sqrt(r.t).toFixed(4)},${r.v},${((V0-r.v)/area).toFixed(5)},${r.inc}`).join('\n');
+    c+=`\n\nsoil,${s.name}\nsuction_cm,${D.suc}\nradius_cm,${D.r}\nalpha,${s.a}\nn,${s.n}\nA,${A.toFixed(4)}\nC1_cm_s,${lastFit?lastFit.C1:''}\nC2_cm_s05,${lastFit?lastFit.C2:''}\nr2,${lastFit?lastFit.r2:''}\nK_cm_s,${lastFit?lastFit.C1/A:''}\n`;
+    const b=new Blob([c],{type:'text/csv'});const u=URL.createObjectURL(b);const l=document.createElement('a');l.href=u;l.download='minidisk_results.csv';l.click();setTimeout(()=>URL.revokeObjectURL(u),1000);}
+}
+/* repellency */
+function parseTV(txt){return txt.trim().split(/\r?\n/).map(l=>l.trim().split(/[\s,;]+/).map(Number)).filter(r=>r.length>=2&&isFinite(r[0])&&isFinite(r[1]));}
+function sorpFit(rows,meth,tmax){const area=PI*2.25*2.25,V0=rows[0][1];const p=rows.filter(r=>r[0]>0&&r[0]<=tmax).map(([t,v])=>({t,I:(V0-v)/area}));
+  if(p.length<2)return null;
+  if(meth==='SL'){let n=0,d=0;p.forEach(({t,I})=>{n+=Math.sqrt(t)*I;d+=t;});return n/d;}
+  let sx=0,sy=0,sxx=0,sxy=0;p.forEach(({t,I})=>{const x=Math.sqrt(t),y=I/x;sx+=x;sy+=y;sxx+=x*x;sxy+=x*y;});const N=p.length;const b=(N*sxy-sx*sy)/(N*sxx-sx*sx);return (sy-b*sx)/N;}
+let rShown=false;
+function rCalc(){rShown=true;const m=el('rMeth').value,tm=+el('rTmax').value||180;const Se=sorpFit(parseTV(el('rE').value),m,tm),Sw=sorpFit(parseTV(el('rW').value),m,tm);
+  if(!Se||!Sw||Sw<=0){el('rOut').innerHTML=`<p>${L('Need at least 2 data points after t = 0 in each set, and a positive water sorptivity.','每组在 t = 0 之后至少需要 2 个数据点，且水的吸渗率必须为正。')}</p>`;return;}
+  const R=1.95*Se/Sw;const cls=R<=1.95?[L('Wettable','亲水（可湿润）'),'ok']:R<10?[L('Slightly water repellent','轻度斥水'),'warn']:R<50?[L('Strongly water repellent','强斥水'),'bad']:R<110?[L('Severely water repellent','严重斥水'),'bad']:[L('Extremely water repellent','极端斥水'),'bad'];
+  el('rOut').innerHTML=`<h4 style="margin-top:0">${L('Repellency result','斥水性结果')}</h4><div class="kv"><b>Sₑ (${L('ethanol','乙醇')})</b><span class="mono">${Se.toFixed(4)} cm s⁻½</span><b>S_w (${L('water','水')})</b><span class="mono">${Sw.toFixed(4)} cm s⁻½</span></div>
+   <div class="lbl" style="margin-top:10px">${L('Repellency index','斥水性指数')}</div><div class="res"><span class="big">R = ${R.toFixed(2)}</span></div><p><span class="pill ${cls[1]}">${cls[0]}</span></p>
+   <table class="t" style="margin-top:6px"><tr><th>R</th><th>${L('Class (Iovino et al. 2018, via Alagna et al. 2018)','等级（Iovino 等 2018，引自 Alagna 等 2018）')}</th></tr><tr><td>≤ 1.95</td><td>${L('wettable','亲水')}</td></tr><tr><td>1.95–10</td><td>${L('slightly repellent','轻度斥水')}</td></tr><tr><td>10–50</td><td>${L('strongly repellent','强斥水')}</td></tr><tr><td>50–110</td><td>${L('severely repellent','严重斥水')}</td></tr><tr><td>≥ 110</td><td>${L('extremely repellent','极端斥水')}</td></tr></table>
+   <p style="font-size:12.5px;color:var(--ink2)">${L('Water often barely enters a repellent soil in the first minute, so S_w is small and R is very sensitive to it. Use the same interval and time window for both liquids. Only polycarbonate reservoirs (made after 2005) may be filled with ethanol, and ethanol can damage the printed scale','斥水土在第一分钟内水几乎渗不进去，S_w 很小，R 对它非常敏感。两种液体应使用相同的间隔和时间窗口。只有聚碳酸酯储水管（2005 年以后生产）可以装乙醇，且乙醇会损坏印刷刻度')} <span class="src man">${L('Manual §2.6','手册 §2.6')}</span>.</p>`;}
+
+/* ================= TROUBLESHOOTING ================= */
+// each text field: [en, zh]; list fields: [[en...],[zh...]]
+const SRC={man:['Manual','手册'],mac:['Macro','宏表'],fp:['Field practice','现场经验']};
+const TROUBLE=[
+ {sym:['Negative C₁ (negative K)','C₁ 为负（K 为负）'],src:['man','Manual Table 3 & Eq. 8 note','手册表 3 及式 8 说明'],
+  cause:[['A shallow flow-restricting layer: crust, plough pan, or a compacted or clay layer','The infiltrometer was moved or jiggled during the measurement'],['浅层存在阻水层：地表结皮、犁底层、压实层或黏土层','测量过程中入渗仪被移动或晃动']],
+  check:[['Curve of I vs √t bends <i>down</i> (concave)','A sudden jump in the readings where the instrument was touched','Dig a small pit and look for a layer change'],['I–√t 曲线向<i>下</i>弯（上凸）','仪器被碰到的时刻读数突然跳变','挖一个小坑，观察是否有土层变化']],
+  fix:[['Rerun the test at a fresh spot','Support the instrument with a ring stand and clamp so nothing moves it','Do not touch the tube while reading; read at eye level'],['换一个新测点重新测量','用铁架台和夹子固定仪器，避免移动','读数时不要碰管子，平视读数']],sim:['restrict','jiggle']},
+ {sym:['Water leaks when the infiltrometer is held vertically in air','竖直拿在空中时入渗仪漏水'],src:['man','Manual §2.1','手册 §2.1'],
+  cause:[['Disk and elastomer not firmly in place','Stopper or suction tube not seated, so the Mariotte seal is broken','Damaged elastomer seal'],['圆盘和弹性密封件没有装牢','塞子或吸力管没有塞紧，马里奥特密封失效','弹性密封件损坏']],
+  check:[['Hold vertically: no water should drip','Push the disk and stopper home and watch again'],['竖直拿着：不应有水滴下','把圆盘和塞子压到位后再观察']],
+  fix:[['Reseat the disk firmly (§2.1 step 8)','Reseat the stopper and suction tube','Refill if a lot of water was lost, and record a new starting volume'],['把圆盘重新压紧（§2.1 第 8 步）','重新塞紧塞子和吸力管','漏水较多时重新注水，并记录新的初始体积']],sim:['diskLoose','stopperLoose']},
+ {sym:['Reservoir drops fast, no bubbles from the suction tube','储水室水位下降很快，吸力管口不冒泡'],src:['fp','Field practice / Mariotte principle','现场经验 / 马里奥特原理'],
+  cause:[['Suction tube tip above the chamber water: no bubble-tower control','Mariotte chamber not filled (or emptied by inverting with the stopper off)','Leaking stopper: air bypasses the suction tube'],['吸力管口高出上室水面：气泡塔失去控制','马里奥特室没有注水（或未装塞子就倒置导致水洒光）','塞子漏气：空气绕过吸力管进入']],
+  check:[['Look at the Mariotte chamber: bubbles should leave the suction-tube tip','The water level must sit on the tube mark you chose'],['观察马里奥特室：气泡应从吸力管口冒出','水面应与你选定的管上刻度对齐']],
+  fix:[['Refill the chamber ¾ full (§2.1)','Reset the suction tube to the mark (§2.2)','Reseat the stopper. Data from this run over-estimate K(h): discard them'],['重新给上室注水至 ¾（§2.1）','把吸力管重新调到刻度（§2.2）','重新塞紧塞子。本次数据会高估 K(h)，应舍弃']],sim:['noSuction','stopperLoose']},
+ {sym:['Very little or erratic flow; readings barely change','入渗很少或忽快忽慢，读数几乎不变'],src:['man','Manual §2.4 note','手册 §2.4 说明'],
+  cause:[['Poor contact on a rough or uneven surface','Very low-K soil (compact clay)','Disk pores clogged with fine sediment'],['地表粗糙不平，接触不良','土壤 K 极低（密实黏土）','圆盘孔隙被细颗粒堵塞']],
+  check:[['Is the surface smooth and level?','Does the disk sit flat with solid contact?'],['地表是否平整水平？','圆盘是否平放、接触牢靠？']],
+  fix:[['Apply a thin layer of fine silica sand or diatomaceous earth under the disk','Use 0.5 cm suction and longer intervals (30–60 min for tight clay)','Clean the disk with mild soap, a brush, or a dishwasher (§4.1)'],['在圆盘下铺一薄层细石英砂或硅藻土','改用 0.5 cm 吸力并加长间隔（密实黏土 30–60 min）','用温和肥皂水、刷子或洗碗机清洗圆盘（§4.1）']],sim:['contact']},
+ {sym:['Infiltration slows down steadily in a clay soil','黏性土中入渗持续变慢'],src:['man','Manual §2.1 note','手册 §2.1 说明'],
+  cause:[['Distilled water used: it changes the ionic balance and can disperse or flocculate clay, clogging pores'],['使用了蒸馏水：改变离子平衡，使黏粒分散或絮凝，堵塞孔隙']],
+  check:[['What water filled the reservoir?'],['储水室装的是什么水？']],
+  fix:[['Use tap or fresh water, ideally similar in chemistry to the soil water','Refill and repeat at a fresh spot'],['使用自来水或清洁淡水，最好与土壤水化学性质相近','重新注水并换测点重测']],sim:['distilled']},
+ {sym:['Reservoir empties after only a few readings / readings too far apart','只读了几次储水室就空了 / 读数间隔过大'],src:['man','Manual §2.2–2.3','手册 §2.2–2.3'],
+  cause:[['Suction too low for a sandy soil','Interval too long'],['对砂土来说吸力太小','间隔太长']],
+  check:[['Is the change between readings much more than 5 mL?'],['两次读数之差是否远大于 5 mL？']],
+  fix:[['Increase suction (up to 6 cm for sand)','Shorten the interval: sand 2–5 s, silt loam ~30 s'],['加大吸力（砂土最高 6 cm）','缩短间隔：砂土 2–5 s，粉质壤土约 30 s']],sim:[]},
+ {sym:['Too few data: less than 30–40 mL infiltrated','数据太少：入渗不足 30–40 mL'],src:['man','Manual §2.4 step 6','手册 §2.4 第 6 步'],
+  cause:[['Test stopped early','Interval too long relative to the run'],['试验过早停止','相对试验时长，间隔太长']],
+  check:[['Total volume = V₀ − V_last'],['总入渗量 = V₀ − 最后读数']],
+  fix:[['Keep recording until at least 30–40 mL has gone in','Choose an interval giving ~5 mL per reading'],['持续记录直到至少入渗 30–40 mL','选择每次约入渗 5 mL 的间隔']],sim:[]},
+ {sym:['K much higher or lower than expected','K 比预期高很多或低很多'],src:['mac','Macro / Manual Table 2','宏表 / 手册表 2'],
+  cause:[['Wrong soil texture class selected: A depends strongly on α and n','Wrong suction or disk radius in the spreadsheet (MiniDisk 2.25 cm vs Version 1 1.6 cm)','Measured inside a previous wetted zone','Real structure or compaction differs from the class average'],['选错了土壤质地：A 强烈依赖于 α 和 n','表格中吸力或圆盘半径填错（MiniDisk 2.25 cm 与 Version 1 的 1.6 cm）','在之前的湿润区内测量','实际土壤结构或压实程度与类别平均值不同']],
+  check:[['Confirm the texture (lab or hand texturing)','Confirm the suction actually set on the tube','For n < 1.35 (clay loam, silty clay loam, sandy clay, silty clay, clay), compare with Dohnal et al. (2010), Eq. 9'],['确认土壤质地（实验室分析或手测法）','确认吸力管上实际设定的吸力','n < 1.35 的质地（黏壤土、粉质黏壤土、砂质黏土、粉质黏土、黏土），与 Dohnal 等 (2010) 式 9 的结果对比']],
+  fix:[['Re-select inputs','Move well away from earlier tests','Report the texture and suction used alongside K'],['重新选择输入参数','远离之前的测点','报告 K 时同时注明质地和吸力']],sim:[]},
+ {sym:['Suction control tube is hard to move','吸力控制管难以移动'],src:['man','Manual §2.2, §4.1','手册 §2.2、§4.1'],
+  cause:[['Dry seal between tube and stopper'],['管与塞子之间的密封干涩']],check:[[],[]],fix:[['Apply a small amount of vacuum grease'],['涂少量真空脂']],sim:[]},
+ {sym:['Suction offset / bubbling looks wrong at the disk end','吸力有偏差 / 圆盘端冒泡异常'],src:['man','Manual §2.1 step 7','手册 §2.1 第 7 步'],
+  cause:[['Mariotte tube end moved from its set position'],['马里奥特管末端偏离了设定位置']],
+  check:[['The Mariotte tube should end 6 mm inside the end of the plastic reservoir tube'],['马里奥特管末端应位于塑料储水管端部以内 6 mm']],
+  fix:[['Reset the Mariotte tube end to 6 mm'],['把马里奥特管末端重新调到 6 mm']],sim:[]},
+ {sym:['Scale numbers fading after ethanol tests','乙醇试验后刻度数字褪色'],src:['man','Manual §2.6','手册 §2.6'],
+  cause:[['Ethanol attacks the printed numbering','Older (pre-2005) non-polycarbonate reservoir'],['乙醇侵蚀印刷数字','旧款（2005 年以前）非聚碳酸酯储水管']],
+  check:[['Reservoir material and date'],['储水管材质和生产年份']],
+  fix:[['Only use ethanol in polycarbonate reservoirs (after 2005)','Handle carefully to avoid spills'],['只在聚碳酸酯储水管（2005 年以后）中使用乙醇','小心操作，避免洒出']],sim:[]},
+];
+const SIMNAME={restrict:['Restricting layer','阻水层'],jiggle:['Jiggled mid-test','测量中被晃动'],diskLoose:['Disk not seated','圆盘未装牢'],stopperLoose:['Stopper not seated','塞子未塞紧'],noSuction:['Suction tube above water','吸力管高出水面'],contact:['Poor contact (rough)','接触不良（地表粗糙）'],distilled:['Distilled water on clay','黏性土使用蒸馏水'],none:['No fault','无故障']};
+function renderTrouble(){const open=[...document.querySelectorAll('#tList details')].map(d=>d.open);const li=a=>a.map(c=>`<li>${c}</li>`).join('')||'<li>—</li>';const Z=LANG==='zh'?1:0;
+  el('tList').innerHTML=TROUBLE.map((t,i)=>`<details class="tcard"${(open.length?open[i]:i===0)?' open':''}><summary><span class="sym">${tx(t.sym)}</span><span class="src ${t.src[0]}">${Z?t.src[2]:t.src[1]}</span></summary>
+ <div class="tb"><div><h5>${L('Likely causes','可能原因')}</h5><ul>${li(t.cause[Z])}</ul></div>
+ <div><h5>${L('Check','检查')}</h5><ul>${li(t.check[Z])}</ul></div>
+ <div><h5>${L('Fix','解决方法')}</h5><ul>${li(t.fix[Z])}</ul>
+ ${t.sim.length?`<div class="btnrow" style="margin-top:8px">${t.sim.map(f=>`<button class="btn" data-act="m:try" data-arg="${f}">▶ ${L('Try','试一试')}: ${tx(SIMNAME[f])}</button>`).join('')}</div>`:''}</div></div></details>`).join('');}
+/* curve shapes */
+const SHAPES=[
+ [['Normal: concave-up, smooth','正常：下凸、平滑'],x=>0.0028*x*x+0.06*x,['Good data. The fit gives positive C₁.','数据良好，拟合得到正的 C₁。']],
+ [['Bends down: negative C₁','向下弯：C₁ 为负'],x=>x<9?0.0028*x*x+0.09*x:0.0028*81+0.81+0.03*(x-9),['Restricting layer, or the instrument was moved.','存在阻水层，或仪器被移动。']],
+ [['Step jump','台阶式跳变'],x=>0.0028*x*x+0.06*x+(x>10?0.12:0),['Bumped, spilled, or a misread value.','被碰撞、洒水或读错数。']],
+ [['Almost flat / erratic','几乎水平 / 忽高忽低'],x=>0.018*x+0.02*Math.sin(x*1.7),['Poor contact, clogged disk, or very tight soil.','接触不良、圆盘堵塞或土壤极密实。']],
+ [['Steep & near-linear in t','很陡且近似与 t 成直线'],x=>0.009*x*x+0.02*x,['Suction lost (≈0 cm): K(h) over-estimated.','吸力丢失（≈0 cm）：K(h) 被高估。']]];
+function drawShapes(){el('shapes').innerHTML=SHAPES.map((s,i)=>`<figure><div class="chartwrap" style="height:150px"><canvas id="sh${i}"></canvas></div><figcaption><b>${tx(s[0])}</b><br>${tx(s[2])}</figcaption></figure>`).join('');
+  SHAPES.forEach((s,i)=>{const pts=[];for(let x=0;x<=17.3;x+=17.3/11)pts.push([x,Math.max(0,s[1](x))]);chart(el('sh'+i),{L:50,x:[0,18],y:[0,Math.max(2,...pts.map(p=>p[1]))*1.05],xlab:'√t (s½)',ylab:'I (cm)',series:[{kind:'dot',pts,color:'#0f6e8c',r:3}],xn:3,yn:3,yf:v=>v.toFixed(1)});});}
+/* mystery & try */
+const M={active:false,fault:null,processed:false,answered:false};
+const FAULTS=['none','diskLoose','stopperLoose','noSuction','contact','restrict','jiggle','distilled'];
+function loadFault(f,mystery){const keep={speed:SIM.speed,interval:SIM.interval,autoRead:mystery?true:SIM.autoRead};
+  SIM=Object.assign(freshSim(),keep);stepDone=STEPS.map(()=>false);
+  const soils={distilled:['clay loam','silt loam'],restrict:['loam','sandy loam'],contact:['loam','silt loam'],noSuction:['loamy sand','sandy loam'],stopperLoose:['loamy sand','sandy loam']}[f]||['loam','sandy loam','silt loam','loamy sand'];
+  SIM.soil=soils[Math.floor(Math.random()*soils.length)];SIM.fault=f;SIM.mystery=mystery;
+  if(f==='distilled')SIM.water='distilled';
+  quickPrepare(true);SIM.water='tap';
+  if(f==='diskLoose')SIM.diskLoose=true;if(f==='stopperLoose')SIM.stopperLoose=true;
+  if(f==='noSuction')SIM.hz=SIM.chFill*9.5+0.6;
+  if(f==='contact')SIM.surface='rough';
+  SIM.interval=SIM.soil==='loamy sand'?10:SIM.soil==='sandy loam'?30:SIM.soil.includes('clay')?300:120;SIM.hist.interval=true;
+  if(!mystery)SIM.msg={kind:'warn',t:[`Practice fault loaded: <b>${SIMNAME[f][0]}</b>. Run the test and watch for the symptom. Fixes are available on this panel where they exist in reality.`,`已载入练习故障：<b>${SIMNAME[f][1]}</b>。运行试验并观察症状。现实中存在的解决方法都可以在本面板上找到。`]};
+  renderRight();showTab('operate');}
+function mAct(a,arg){
+  if(a==='try')return loadFault(arg,false);
+  if(a==='start'){M.fault=FAULTS[Math.floor(Math.random()*FAULTS.length)];M.active=true;M.processed=false;M.answered=false;loadFault(M.fault,true);return;}
+  if(a==='ans'){M.answered=arg;renderMystery();}}
+const MEXPL={none:['Nothing was wrong: a clean test. Good data should show a smooth concave-up curve and positive C₁.','没有故障：这是一次正常试验。良好的数据应呈平滑的下凸曲线，C₁ 为正。'],
+ diskLoose:['The disk was not firmly seated. It dripped in the leak check, and on the soil the edge leak added a steady linear loss, which inflates C₁ and K.','圆盘没有装牢。漏水检查时会滴水；放到土面后边缘渗漏带来稳定的线性损失，使 C₁ 和 K 偏大。'],
+ stopperLoose:['The stopper was not seated. The Mariotte seal was broken, so it dripped in air, and on soil no bubbles came from the suction tube: suction was lost and K was over-estimated.','塞子没有塞紧，马里奥特密封失效：在空中会滴水，放到土面后吸力管不冒泡，吸力丢失，K 被高估。'],
+ noSuction:['The suction tube tip was pulled above the chamber water. There was no suction control (≈0 cm), so water flowed fast through near-saturated pores and K(h) was over-estimated.','吸力管口被拉到上室水面以上，失去吸力控制（≈0 cm），水经接近饱和的孔隙快速流动，K(h) 被高估。'],
+ contact:['The surface was rough and no contact sand was used. Flow was low and erratic, K was under-estimated, and r² was poor.','地表粗糙且未铺接触砂。入渗小且不稳定，K 被低估，r² 较差。'],
+ restrict:['A restricting layer about 1 cm down slowed flow once the wetting front reached it. The curve bends down and C₁ can go negative.','约 1 cm 深处有阻水层，湿润锋到达后入渗变慢。曲线向下弯，C₁ 可能为负。'],
+ jiggle:['The instrument was bumped part-way through: a jump in the readings followed by reduced flow from disturbed contact.','测量中途仪器被碰：读数出现跳变，之后因接触受扰动而入渗减小。'],
+ distilled:['The reservoir was filled with distilled water on a clay-bearing soil. Clay dispersion progressively clogged the pores and flow decayed.','在含黏粒的土壤上使用了蒸馏水。黏粒分散逐渐堵塞孔隙，入渗不断衰减。']};
+function renderMystery(){const s=el('mStatus'),d=el('mDiag');if(!M.active){s.textContent='';d.innerHTML='';return;}
+  s.textContent=M.processed?L('Data sent to processing. Now diagnose:','数据已送去处理，请作出诊断：'):L('Test in progress on tab 2…','第 2 页试验进行中…');
+  d.innerHTML=`<div class="btnrow" style="margin-top:8px">${FAULTS.map(f=>`<button class="btn" data-act="m:ans" data-arg="${f}" style="${M.answered===f?'outline:2px solid #fff':''}">${tx(SIMNAME[f])}</button>`).join('')}</div>
+   ${M.answered?`<div class="msg ${M.answered===M.fault?'ok':'bad'}" style="margin-top:8px">${M.answered===M.fault?L('✓ Correct.','✓ 正确。'):L('✗ Not quite. The fault was: ','✗ 不对。实际故障是：')+'<b>'+tx(SIMNAME[M.fault])+'</b>.'} ${tx(MEXPL[M.fault])}</div>`:''}`;}
+
+/* ================= REFERENCE TABLE ================= */
+function renderRefTable(){const H=[0.5,1,2,3,4,5,6,7];let h=`<table class="t"><tr><th>${L('Texture','质地')}</th><th>α</th><th>n</th>`+H.map(x=>`<th>−${x}</th>`).join('')+'</tr>';
+  SOILS.forEach(s=>{const nm=LANG==='zh'?s.zh+' '+s.name:s.name;h+=`<tr><td>${nm}</td><td>${s.a}</td><td>${s.n}</td>`+H.map(x=>`<td>${Acoef(s,x).toFixed(2)}</td>`).join('')+'</tr>';});
+  el('aTable').innerHTML=h+'</table>';
+  el('aNote').innerHTML=L('Every A value here is computed from Eq. 6–7 with the van Genuchten α and n of Carsel &amp; Parrish (1988). Nothing in this table is transcribed from a vendor document.','表中所有 A 值均由式 6–7 结合 Carsel &amp; Parrish (1988) 的 van Genuchten α、n 计算得出，未转录任何厂商文档中的数值。');}
+
+/* ================= INIT ================= */
+buildInstr();buildMag();renderSpeed();renderRight();dAct('manual');renderTrouble();renderRefTable();
+langHooks.push(()=>{buildInstr();buildMag();renderRight();buildDSoil();buildRMeth();dSync();if(rShown)rCalc();renderTrouble();if(curTab==='trouble')drawShapes();renderMystery();renderRefTable();});
+applyLang();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

@@ -1,51 +1,278 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import MicroLabel from '../../components/MicroLabel.astro';
+
+const SCHOLAR = 'https://scholar.google.com.au/citations?user=6yCQeysAAAAJ&hl=en';
+const LINKEDIN = 'https://www.linkedin.com/in/chunhaolyu';
 ---
 
 <BaseLayout
   title="CV"
-  description="Chunhao (Alan) Lyu — structural engineer and technical officer, Brisbane. Background, publications and contact."
+  description="Chunhao (Alan) Lyu — structural engineer and technical officer, Brisbane. Research, teaching, laboratory testing and consultancy."
 >
   <section class="block">
     <MicroLabel text="Sheet 03 / 04" />
     <div class="block__body">
       <h1>Chunhao (Alan) Lyu</h1>
-      <p class="lead">[ One-line professional summary. Phase 1. ]</p>
+      <p class="lead">
+        Structural engineer with a doctorate in mass timber structures,
+        working across experimental testing, teaching, and the automation
+        around both.
+      </p>
+      <p class="fine">PhD &middot; BEng (First Class Honours) &middot; MIEAust</p>
     </div>
   </section>
 
   <section class="block">
     <MicroLabel text="Profile" />
     <div class="block__body">
-      <p>[ Short profile paragraph. Phase 1. ]</p>
+      <p>
+        I am a structural engineer and technical officer in the School of
+        Engineering and Built Environment at Griffith University, Brisbane.
+        My doctorate, completed at Griffith in 2021, examined the progressive
+        collapse resistance of post-and-beam mass timber buildings through
+        large-scale experiments and non-linear finite element analysis.
+      </p>
+      <p>
+        Day to day I run testing programmes for research and coursework
+        across construction materials, geotechnical and structural
+        laboratories, design and manufacture test rigs, calibrate
+        instrumentation, and demonstrate laboratory work to undergraduate
+        cohorts. The tools on this site came out of that work &mdash; written
+        because the problem in front of me needed them, not as exercises.
+      </p>
+      <p class="fine">Works in English and Mandarin.</p>
     </div>
   </section>
 
   <section class="block">
     <MicroLabel text="Experience" />
     <div class="block__body">
-      <h3>[ Role — placeholder ]</h3>
-      <p class="fine">[ Organisation · dates ]</p>
-      <p>[ Two or three lines. Plain claims, numbers where they exist. ]</p>
+      <h3>Technical Officer, Civil and Environmental Engineering</h3>
+      <p class="fine">
+        Griffith University &middot; August 2024 &ndash; current
+      </p>
+      <p>
+        Practical delivery support for eight core undergraduate courses.
+        Construction materials testing, geotechnical testing (direct shear,
+        consolidation, CBR) and structural testing for teaching and research.
+        Independent equipment calibration and coordination of external
+        providers. Technical review of risk assessments before formal safety
+        approval, and laboratory compliance through regular audits.
+      </p>
+      <p class="fine">
+        Appointed fire warden and listed chemical custodian for the facility.
+      </p>
+
+      <h3>Research Fellow, Structural Engineering</h3>
+      <p class="fine">
+        Griffith University &middot; March 2022 &ndash; February 2024
+      </p>
+      <p>
+        Development of a novel timber-steel composite structural element, and
+        investigation of its behaviour and failure mechanisms.
+      </p>
+    </div>
+  </section>
+
+  <section class="block">
+    <MicroLabel text="Teaching" />
+    <div class="block__body">
+      <ul class="spec" role="list">
+        <li>
+          <span class="spec__k">Structural Analysis</span>
+          <span class="spec__v">
+            Academic tutor, 2019&ndash;2023. Student Experience of Teaching
+            up to 4.9 out of 5.
+          </span>
+        </li>
+        <li>
+          <span class="spec__k">Computational Statics and Dynamics</span>
+          <span class="spec__v">
+            Computer laboratory tutor, 2022&ndash;2023. Abaqus modelling and
+            finite element reporting. SET 4.2 out of 5.
+          </span>
+        </li>
+      </ul>
+      <p>
+        Over three years I built and maintained the online assessment for
+        Structural Analysis &mdash; Numbas question banks with Python answer
+        validation, and a Strand7 modelling project &mdash; and trained the
+        tutors who ran it.
+      </p>
+      <p class="fine">
+        Outstanding Contribution to Teaching Award, School of Engineering and
+        Built Environment, 2023. Student Experience of Teaching Survey
+        Commendation, 2024.
+      </p>
+    </div>
+  </section>
+
+  <section class="block">
+    <MicroLabel text="Research" />
+    <div class="block__body">
+      <p>
+        Seven peer-reviewed journal papers, four as first author, in
+        <em>Engineering Structures</em>, the <em>Journal of Building
+        Engineering</em>, the <em>ASCE Journal of Structural Engineering</em>
+        and <em>Construction and Building Materials</em>.
+      </p>
+      <ul class="spec" role="list">
+        <li><span class="spec__k">Citations</span><span class="spec__v">229</span></li>
+        <li><span class="spec__k">h-index</span><span class="spec__v">7</span></li>
+        <li><span class="spec__k">i10-index</span><span class="spec__v">7</span></li>
+      </ul>
+      <p class="fine">Google Scholar, November 2026.</p>
+      <p>
+        Presented at the World Conference on Timber Engineering in 2018,
+        2021 and 2023, the Pacific Timber Engineering Conference in 2019, and
+        the Australasian Conference on the Mechanics of Structures and
+        Materials in 2018. Reviewer for more than ten journal manuscripts.
+        Co-supervision of one doctoral candidate, and of seven undergraduate
+        and one postgraduate final-year research projects.
+      </p>
+    </div>
+  </section>
+
+  <section class="block">
+    <MicroLabel text="Laboratory" />
+    <div class="block__body">
+      <p>
+        Test programmes run to completion on servo-hydraulic and
+        electromechanical systems, with full-field and multi-channel
+        instrumentation.
+      </p>
+      <ul class="spec" role="list">
+        <li><span class="spec__k">Servo-hydraulic</span><span class="spec__v">500 kN MTS &middot; 250 kN Moog</span></li>
+        <li><span class="spec__k">Electromechanical</span><span class="spec__v">600 kN Instron &middot; 100 kN and 30 kN Instron</span></li>
+        <li><span class="spec__k">Full-field strain</span><span class="spec__v">Dantec Q-400 digital image correlation &mdash; system integration and user manual</span></li>
+        <li><span class="spec__k">Acquisition</span><span class="spec__v">64-channel LabVIEW platform, built in house</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="block">
+    <MicroLabel text="Consultancy" />
+    <div class="block__body">
+      <p>
+        Around ten commercial testing and investigation projects as chief
+        investigator, contracted through the university: scoping to
+        Australian Standards, client negotiation, test design and delivery,
+        and the technical report. Representative work:
+      </p>
+      <ul class="spec" role="list">
+        <li><span class="spec__k">2022</span><span class="spec__v">Tensile testing of timber connectors for a connection manufacturer</span></li>
+        <li><span class="spec__k">2022</span><span class="spec__v">Stiffness and strength of an 8.6 m timber bridge girder for a timber products manufacturer</span></li>
+        <li><span class="spec__k">2021&ndash;22</span><span class="spec__v">Bearing capacity testing of composite ground-protection matting for a geotechnical consultancy</span></li>
+        <li><span class="spec__k">2021</span><span class="spec__v">Bending, shear and compression properties of glulam for an industry association</span></li>
+      </ul>
+      <p class="fine">
+        Clients are not named here. Scope and method can be discussed
+        directly.
+      </p>
     </div>
   </section>
 
   <section class="block">
     <MicroLabel text="Education" />
     <div class="block__body">
-      <p>[ Degrees. Phase 1. ]</p>
+      <h3>Doctor of Philosophy</h3>
+      <p class="fine">Griffith University &middot; 2017&ndash;2021</p>
+      <p>
+        Progressive collapse resistance of post-and-beam mass timber
+        buildings: experimental and numerical investigations on 2D and 3D
+        substructures.
+      </p>
+
+      <h3>Bachelor of Engineering with Honours, Civil Engineering</h3>
+      <p class="fine">
+        Griffith University &middot; 2015&ndash;2016 &middot; First Class
+        Honours, GPA 6.63 / 7
+      </p>
+
+      <h3>Bachelor of Civil Engineering</h3>
+      <p class="fine">Shandong Jianzhu University, China &middot; 2011&ndash;2014</p>
+    </div>
+  </section>
+
+  <section class="block">
+    <MicroLabel text="Software" />
+    <div class="block__body">
+      <ul class="spec" role="list">
+        <li><span class="spec__k">Analysis</span><span class="spec__v">Strand7 &middot; SpaceGass &middot; Abaqus</span></li>
+        <li><span class="spec__k">Drafting and model</span><span class="spec__v">AutoCAD &middot; Revit and pyRevit &middot; SolidWorks &middot; 12D</span></li>
+        <li><span class="spec__k">Instrumentation</span><span class="spec__v">LabVIEW</span></li>
+        <li><span class="spec__k">Programming</span><span class="spec__v">Python</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="block">
+    <MicroLabel text="Credentials" />
+    <div class="block__body">
+      <ul class="spec" role="list">
+        <li><span class="spec__k">Engineers Australia</span><span class="spec__v">Professional Member (MIEAust)</span></li>
+        <li><span class="spec__k">IStructE</span><span class="spec__v">Graduate Member</span></li>
+        <li><span class="spec__k">Australian Steel Institute</span><span class="spec__v">Individual Member</span></li>
+        <li><span class="spec__k">Concrete Institute of Australia</span><span class="spec__v">Young Professional Member</span></li>
+        <li><span class="spec__k">High risk work</span><span class="spec__v">Perform dogging (DG) &middot; Forklift truck (LF)</span></li>
+        <li><span class="spec__k">Workplace</span><span class="spec__v">Current first aid &middot; Fire warden</span></li>
+      </ul>
     </div>
   </section>
 
   <section class="block">
     <MicroLabel text="Elsewhere" />
     <div class="block__body">
-      <ul>
-        <li>[ Google Scholar — link in Phase 1 ]</li>
-        <li>[ LinkedIn — link in Phase 1 ]</li>
-        <li>[ CV PDF — added in Phase 1 ]</li>
+      <ul class="spec" role="list">
+        <li>
+          <span class="spec__k">Publications</span>
+          <span class="spec__v"><a href={SCHOLAR}>Google Scholar</a></span>
+        </li>
+        <li>
+          <span class="spec__k">Professional</span>
+          <span class="spec__v"><a href={LINKEDIN}>LinkedIn</a></span>
+        </li>
       </ul>
+      {/* CV PDF link pending a sanitised version — the supplied PDF carries
+          a home address, a mobile number and five referees' contact details. */}
     </div>
   </section>
 </BaseLayout>
+
+<style>
+  .spec { list-style: none; padding: 0; margin: 0; }
+
+  .spec li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--sp-1);
+    padding-block: var(--sp-3);
+    border-top: var(--rule) solid var(--hairline);
+    max-width: var(--measure);
+  }
+  .spec li:last-child { border-bottom: var(--rule) solid var(--hairline); }
+
+  .spec__k {
+    font-family: var(--font-mono);
+    font-size: var(--fs-micro);
+    text-transform: uppercase;
+    letter-spacing: var(--tr-micro);
+    line-height: 1.4;
+    color: var(--ink-faint);
+  }
+
+  .spec__v {
+    font-size: var(--fs-body);
+    color: var(--ink);
+    line-height: var(--lh-snug);
+  }
+
+  @media (min-width: 40rem) {
+    .spec li {
+      grid-template-columns: 11rem minmax(0, 1fr);
+      gap: var(--sp-4);
+      align-items: baseline;
+    }
+  }
+</style>

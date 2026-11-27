@@ -1,0 +1,2091 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deflected Shapes</title>
+<style>
+  :root {
+    color-scheme: light;
+    --desk: #d6dfca;
+    --paper: #eef3e5;
+    --grid: rgba(74, 122, 62, 0.13);
+    --grid-major: rgba(74, 122, 62, 0.24);
+    --rule: #a9bd98;
+    --ink: #2f3437;
+    --ink-soft: #56605b;
+    --red: #c42b33;
+    --blue: #2b5daa;
+    --amber: #a8660f;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--desk);
+    color: var(--ink);
+    font-family: Bahnschrift, "DIN Alternate", "DIN Next", "Barlow", "Segoe UI", system-ui, sans-serif;
+    font-size: 16px;
+    line-height: 1.45;
+    -webkit-text-size-adjust: 100%;
+  }
+  button, input { font: inherit; color: inherit; }
+  :focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+
+  .desk {
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 20px;
+    display: grid;
+    grid-template-columns: 236px minmax(0, 1fr);
+    gap: 20px;
+    align-items: start;
+  }
+
+  /* Structure list */
+  .picker { min-width: 0; }
+  .picker h1 {
+    margin: 6px 0 8px;
+    font-size: 1.75rem;
+    line-height: 1.05;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  .picker .intro { margin: 0 0 18px; color: var(--ink-soft); font-size: 0.92rem; max-width: 30ch; }
+  .sheets { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+  .sheets button {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 76px 1fr;
+    gap: 10px;
+    align-items: center;
+    padding: 5px;
+    border: 1px solid transparent;
+    border-radius: 3px;
+    background: transparent;
+    font-size: 0.9rem;
+    line-height: 1.2;
+    text-align: left;
+    cursor: pointer;
+  }
+  .sheets button:hover { background: color-mix(in srgb, var(--paper) 55%, transparent); }
+  .sheets button[aria-current="true"] { background: var(--paper); border-color: var(--rule); font-weight: 600; }
+  .thumb { width: 76px; height: 46px; background: var(--paper); border: 1px solid var(--rule); border-radius: 2px; }
+  .thumb .member { stroke-width: 1.6; }
+  .thumb .support, .thumb .support-fill, .thumb .hinge { stroke-width: 1; }
+
+  /* The calculation sheet */
+  .sheet {
+    min-width: 0;
+    padding: 14px 20px 16px;
+    border: 1px solid var(--rule);
+    border-radius: 2px;
+    background-color: var(--paper);
+    background-image:
+      linear-gradient(var(--grid-major) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid-major) 1px, transparent 1px),
+      linear-gradient(var(--grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size: 100px 100px, 100px 100px, 20px 20px, 20px 20px;
+    background-position: -1px -1px;
+  }
+
+  .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; }
+  .seg-wrap { display: flex; align-items: center; gap: 10px; }
+  .seg-wrap > span { font-size: 0.9rem; color: var(--ink-soft); }
+  .seg { display: flex; }
+  .seg input { position: absolute; opacity: 0; pointer-events: none; }
+  .seg label {
+    white-space: nowrap;
+    padding: 5px 11px;
+    border: 1px solid var(--ink);
+    margin-left: -1px;
+    font-size: 0.9rem;
+    cursor: pointer;
+    background: var(--paper);
+    user-select: none;
+  }
+  .seg label:first-of-type { margin-left: 0; border-radius: 3px 0 0 3px; }
+  .seg label:last-of-type { border-radius: 0 3px 3px 0; }
+  .seg input:checked + label { background: var(--ink); color: var(--paper); }
+  .seg input:focus-visible + label { outline: 2px solid var(--blue); outline-offset: 2px; position: relative; }
+  .check { display: inline-flex; align-items: center; gap: 7px; font-size: 0.9rem; cursor: pointer; }
+  .check input { width: 17px; height: 17px; accent-color: var(--red); margin: 0; }
+  .actions { display: flex; gap: 8px; margin-left: auto; }
+  .btn {
+    padding: 5px 12px;
+    border: 1px solid var(--ink);
+    border-radius: 3px;
+    background: var(--paper);
+    font-size: 0.9rem;
+    cursor: pointer;
+  }
+  .btn:hover:not(:disabled) { background: color-mix(in srgb, var(--ink) 9%, var(--paper)); }
+  .btn:disabled { opacity: 0.4; cursor: default; }
+
+  #drawing {
+    display: block;
+    width: 100%;
+    height: clamp(300px, 58vh, 640px);
+    margin-top: 8px;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  #drawing.can-grab { cursor: grab; }
+  #drawing.dragging { cursor: grabbing; }
+
+  .status { min-height: 1.45em; margin: 4px 0 0; font-size: 0.95rem; }
+  .status.error { color: var(--red); font-weight: 600; }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 6px; font-size: 0.84rem; color: var(--ink-soft); }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .swatch { width: 28px; height: 14px; color: var(--ink); flex: none; }
+
+  .titleblock {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    max-width: 660px;
+    margin: 14px 0 0 auto;
+    border: 1.5px solid var(--ink);
+    background: var(--paper);
+  }
+  .tb-main { padding: 8px 12px; }
+  .tb-main h2 { margin: 0; font-size: 1.15rem; line-height: 1.25; font-weight: 600; }
+  .tb-main p { margin: 3px 0 0; font-size: 0.92rem; color: var(--ink-soft); }
+  .tb-sheet {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 10px;
+    border-left: 1.5px solid var(--ink);
+    font-size: 0.88rem;
+    white-space: nowrap;
+  }
+  .tb-sheet .btn { padding: 2px 10px; font-size: 1.05rem; line-height: 1.3; }
+  .narrow-only { display: none; }
+  .fine { margin: 10px 0 0; font-size: 0.8rem; color: var(--ink-soft); max-width: 78ch; }
+
+  /* Drawing elements */
+  svg .member { fill: none; stroke: var(--ink); stroke-width: 2.25; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+  svg .support { fill: none; stroke: var(--ink); stroke-width: 1.4; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+  svg .support.wall { stroke-width: 2.4; }
+  svg .support-fill { fill: var(--paper); stroke: var(--ink); stroke-width: 1.4; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+  svg .hinge { fill: var(--paper); stroke: var(--ink); stroke-width: 1.75; vector-effect: non-scaling-stroke; }
+  svg .defl { fill: none; stroke: var(--red); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+  svg .hatch { fill: none; stroke-width: 1; vector-effect: non-scaling-stroke; }
+  svg .hatch.pos { stroke: var(--blue); }
+  svg .hatch.neg { stroke: var(--amber); }
+  svg .outline { fill: none; stroke: var(--blue); stroke-width: 1.6; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+  svg .outline.mixed { stroke: var(--ink-soft); stroke-width: 1.3; }
+
+  .load { cursor: pointer; outline: none; }
+  .load .shaft { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+  .load .head { fill: var(--ink); stroke: none; }
+  .load .label { fill: var(--ink); font-family: "Cambria Math", Cambria, "Times New Roman", serif; font-style: italic; }
+  .load .glyph { opacity: 0.34; transition: opacity 0.15s; }
+  .load:hover .glyph { opacity: 0.62; }
+  .load.on .glyph { opacity: 1; }
+  .load:not(.on) .shaft { stroke-dasharray: 5 4; }
+  .load .hit { fill: none; stroke: transparent; stroke-width: 24; stroke-linecap: round; vector-effect: non-scaling-stroke; pointer-events: stroke; }
+  .load .hit.area { fill: transparent; stroke-width: 0; pointer-events: fill; }
+  .load:focus-visible .hit { stroke: color-mix(in srgb, var(--blue) 24%, transparent); }
+  .load:focus-visible .hit.area { fill: color-mix(in srgb, var(--blue) 14%, transparent); }
+  .loads.muted .load .glyph { opacity: 0.12; }
+  .load.movable { cursor: grab; }
+  #drawing.moving, #drawing.moving .load { cursor: grabbing; }
+  .node-label { fill: var(--ink-soft); font-family: inherit; }
+  .readout { fill: var(--ink); stroke: var(--paper); paint-order: stroke; stroke-linejoin: round; font-family: inherit; font-weight: 600; pointer-events: none; }
+  .grab { fill: var(--paper); stroke: var(--ink); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+  .tether { stroke: var(--ink-soft); stroke-width: 1.25; stroke-dasharray: 3 3; vector-effect: non-scaling-stroke; }
+
+  @media (max-width: 780px) {
+    .desk { grid-template-columns: 1fr; padding: 12px; gap: 10px; }
+    .picker .intro { max-width: none; margin-bottom: 10px; }
+    .sheets { flex-direction: row; overflow-x: auto; padding-bottom: 6px; scroll-snap-type: x proximity; }
+    .sheets li { flex: 0 0 auto; scroll-snap-align: start; }
+    .sheets button { width: 116px; grid-template-columns: 1fr; gap: 4px; font-size: 0.82rem; }
+    .thumb { width: 100%; height: 58px; }
+    .sheet { padding: 10px 12px 14px; }
+    .actions { margin-left: 0; }
+    #drawing { height: clamp(260px, 46vh, 420px); }
+    .titleblock { max-width: none; grid-template-columns: 1fr; }
+    .tb-sheet { border-left: 0; border-top: 1.5px solid var(--ink); }
+    .tb-sheet span { margin-right: auto; }
+    .wide-only { display: none; }
+    .narrow-only { display: inline; }
+    .seg label { padding: 5px 9px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .load .glyph { transition: none; }
+  }
+</style>
+</head>
+<body>
+<div class="desk">
+  <aside class="picker" aria-label="Structures">
+    <h1>Deflected shapes</h1>
+    <p class="intro">Tap an arrow to apply that load. Drag a point load along the structure to move it, or along its own line to change its size. Drag the structure itself to push it, then let go.</p>
+    <ol class="sheets" id="sheets"></ol>
+  </aside>
+
+  <main class="sheet">
+    <div class="toolbar">
+      <div class="seg-wrap">
+        <span id="diagram-label">Diagram</span>
+        <div class="seg" role="radiogroup" aria-labelledby="diagram-label">
+          <input type="radio" name="diagram" id="d-m" value="M" checked><label for="d-m"><span class="wide-only">Bending moment</span><span class="narrow-only">Moment</span></label>
+          <input type="radio" name="diagram" id="d-v" value="V"><label for="d-v">Shear</label>
+          <input type="radio" name="diagram" id="d-n" value="N"><label for="d-n">Axial</label>
+          <input type="radio" name="diagram" id="d-none" value="none"><label for="d-none">None</label>
+        </div>
+      </div>
+      <label class="check"><input type="checkbox" id="show-deflected" checked> Deflected shape</label>
+      <div class="actions">
+        <button type="button" class="btn" id="apply-all">Apply all loads</button>
+        <button type="button" class="btn" id="clear">Reset loads</button>
+      </div>
+    </div>
+
+    <svg id="drawing" role="group" aria-label="Structure drawing. Each load arrow is a button." preserveAspectRatio="xMidYMid meet"></svg>
+    <p class="status" id="status" aria-live="polite"></p>
+    <div class="legend" id="legend"></div>
+
+    <div class="titleblock">
+      <div class="tb-main">
+        <h2 id="sheet-name"></h2>
+        <p id="sheet-prompt"></p>
+      </div>
+      <div class="tb-sheet">
+        <span id="sheet-number"></span>
+        <button type="button" class="btn" id="prev" aria-label="Previous structure">‹</button>
+        <button type="button" class="btn" id="next" aria-label="Next structure">›</button>
+      </div>
+    </div>
+    <p class="fine">Linear elastic analysis with constant EI, ignoring shear deformation and axial shortening. Deflections are exaggerated. Drawings rescale to fit when loads are switched or moved, and hold their scale while you change a load’s size, so a bigger load draws a bigger diagram.</p>
+  </main>
+</div>
+
+<script>
+/* ------------------------------------------------------------------
+ * Frame2D — linear-elastic 2D frame solver (Euler–Bernoulli elements)
+ *
+ * Each node has ux, uy and a rotation. At an internal hinge every member
+ * end gets its own rotation, so the hinge carries no moment. Distributed
+ * loads use consistent (fixed-end) nodal loads plus the exact particular
+ * solution inside each element, so moments and deflections are exact for
+ * point loads, end moments and uniform loads.
+ *
+ * Sign conventions (member local axes: x from start node to end node,
+ * y = x rotated 90° anticlockwise):
+ *   N > 0 tension; M > 0 sagging (tension on the local −y side);
+ *   V = dM/dx.
+ * ------------------------------------------------------------------ */
+(function (root) {
+  'use strict';
+
+  const SUPPORT_DOFS = {
+    fixed: ['x', 'y', 'r'],
+    pin: ['x', 'y'],
+    roller: ['y'],   // vertical reaction, free to roll horizontally
+    rollerH: ['x'],  // horizontal reaction, free to slide vertically
+    guided: ['x', 'r'],
+  };
+
+  function buildModel(def, options) {
+    const opts = options || {};
+    const density = opts.density || 24;
+    const names = Object.keys(def.nodes);
+    const xs = names.map((n) => def.nodes[n][0]);
+    const ys = names.map((n) => def.nodes[n][1]);
+    const bounds = {
+      minX: Math.min(...xs), maxX: Math.max(...xs),
+      minY: Math.min(...ys), maxY: Math.max(...ys),
+    };
+    const size = Math.max(bounds.maxX - bounds.minX, bounds.maxY - bounds.minY) || 1;
+    const hMax = size / density;
+    const EIdef = def.EI ?? 1;
+
+    const nodes = [];
+    const nameToNode = {};
+    names.forEach((n) => {
+      nameToNode[n] = nodes.length;
+      nodes.push({ x: def.nodes[n][0], y: def.nodes[n][1], name: n });
+    });
+
+    const members = def.members.map((m, mi) => {
+      const [a, b, props = {}] = m;
+      if (!(a in nameToNode) || !(b in nameToNode)) {
+        throw new Error(`Member ${mi} uses an unknown node (${a}, ${b})`);
+      }
+      const EI = props.EI ?? EIdef;
+      return { a, b, ia: nameToNode[a], ib: nameToNode[b], EI, EA: props.EA ?? def.EA ?? EI * 1e4, elements: [] };
+    });
+
+    // Points where a load acts inside a member become mesh nodes
+    const loadTs = members.map(() => []);
+    (def.loads || []).forEach((ld) => {
+      if (ld.type === 'point' && ld.member !== undefined) loadTs[ld.member].push(ld.at);
+    });
+
+    const pointNode = {};
+    const elements = [];
+    members.forEach((m, mi) => {
+      const A = nodes[m.ia];
+      const B = nodes[m.ib];
+      const L = Math.hypot(B.x - A.x, B.y - A.y);
+      const n = Math.max(4, Math.ceil(L / hMax));
+      const lt = loadTs[mi].filter((t) => t > 0 && t < 1);
+      const ts = [0, 1, ...lt];
+      for (let k = 1; k < n; k++) {
+        const t = k / n;
+        if (!lt.some((u) => Math.abs(u - t) < 0.35 / n)) ts.push(t);
+      }
+      ts.sort((p, q) => p - q);
+      const uniq = ts.filter((t, k) => k === 0 || t - ts[k - 1] > 1e-9);
+      const idx = uniq.map((t) => {
+        if (t === 0) return m.ia;
+        if (t === 1) return m.ib;
+        nodes.push({ x: A.x + t * (B.x - A.x), y: A.y + t * (B.y - A.y), member: mi, t });
+        return nodes.length - 1;
+      });
+      uniq.forEach((t, k) => { pointNode[keyOf(mi, t)] = idx[k]; });
+      for (let k = 0; k < uniq.length - 1; k++) {
+        const i = idx[k];
+        const j = idx[k + 1];
+        const dx = nodes[j].x - nodes[i].x;
+        const dy = nodes[j].y - nodes[i].y;
+        const Le = Math.hypot(dx, dy);
+        const e = { i, j, member: mi, t0: uniq[k], t1: uniq[k + 1], L: Le, c: dx / Le, s: dy / Le, EI: m.EI, EA: m.EA };
+        m.elements.push(elements.length);
+        elements.push(e);
+      }
+    });
+
+    // Degrees of freedom
+    const hinges = new Set(def.hinges || []);
+    let nDof = 2 * nodes.length;
+    const nodeRot = nodes.map((nd) => (nd.name && hinges.has(nd.name) ? -1 : nDof++));
+    elements.forEach((e) => {
+      e.rotI = nodeRot[e.i] >= 0 ? nodeRot[e.i] : nDof++;
+      e.rotJ = nodeRot[e.j] >= 0 ? nodeRot[e.j] : nDof++;
+      e.dofs = [2 * e.i, 2 * e.i + 1, e.rotI, 2 * e.j, 2 * e.j + 1, e.rotJ];
+    });
+    const rotDofsAt = (ni) => {
+      if (nodeRot[ni] >= 0) return [nodeRot[ni]];
+      const out = [];
+      elements.forEach((e) => {
+        if (e.i === ni) out.push(e.rotI);
+        if (e.j === ni) out.push(e.rotJ);
+      });
+      return out;
+    };
+
+    // Supports
+    const fixed = new Set();
+    Object.entries(def.supports || {}).forEach(([name, type]) => {
+      const ni = nameToNode[name];
+      if (ni === undefined) throw new Error(`Support on unknown node ${name}`);
+      const list = SUPPORT_DOFS[type];
+      if (!list) throw new Error(`Unknown support type ${type}`);
+      if (list.includes('x')) fixed.add(2 * ni);
+      if (list.includes('y')) fixed.add(2 * ni + 1);
+      if (list.includes('r')) rotDofsAt(ni).forEach((d) => fixed.add(d));
+    });
+
+    // Global stiffness
+    const K = new Float64Array(nDof * nDof);
+    elements.forEach((e) => {
+      const kg = globalK(e);
+      for (let a = 0; a < 6; a++) {
+        for (let b = 0; b < 6; b++) K[e.dofs[a] * nDof + e.dofs[b]] += kg[a][b];
+      }
+    });
+
+    const free = [];
+    for (let d = 0; d < nDof; d++) if (!fixed.has(d)) free.push(d);
+    const m = free.length;
+    const Lc = new Float64Array(m * m);
+    for (let a = 0; a < m; a++) {
+      for (let b = 0; b <= a; b++) Lc[a * m + b] = K[free[a] * nDof + free[b]];
+    }
+    let maxDiag = 0;
+    for (let a = 0; a < m; a++) maxDiag = Math.max(maxDiag, Lc[a * m + a]);
+    const stable = cholesky(Lc, m, maxDiag * 1e-10);
+
+    return {
+      def, nodes, members, elements, nameToNode, pointNode, nodeRot, rotDofsAt,
+      fixed, free, K, Lc, nDof, stable, bounds, size,
+    };
+  }
+
+  function keyOf(mi, t) {
+    return `${mi}@${(+t).toFixed(9)}`;
+  }
+
+  function localK(e) {
+    const { L, EI, EA } = e;
+    const a = EA / L;
+    const b = (12 * EI) / L ** 3;
+    const c = (6 * EI) / L ** 2;
+    const d = (4 * EI) / L;
+    const f = (2 * EI) / L;
+    return [
+      [a, 0, 0, -a, 0, 0],
+      [0, b, c, 0, -b, c],
+      [0, c, d, 0, -c, f],
+      [-a, 0, 0, a, 0, 0],
+      [0, -b, -c, 0, b, -c],
+      [0, c, f, 0, -c, d],
+    ];
+  }
+
+  function transform(e) {
+    const { c, s } = e;
+    const T = Array.from({ length: 6 }, () => new Array(6).fill(0));
+    for (const o of [0, 3]) {
+      T[o][o] = c; T[o][o + 1] = s;
+      T[o + 1][o] = -s; T[o + 1][o + 1] = c;
+      T[o + 2][o + 2] = 1;
+    }
+    return T;
+  }
+
+  function globalK(e) {
+    const k = localK(e);
+    const T = transform(e);
+    const kT = mul(k, T);
+    return mul(transpose(T), kT);
+  }
+
+  function mul(A, B) {
+    const n = A.length;
+    const p = B[0].length;
+    const q = B.length;
+    const C = Array.from({ length: n }, () => new Array(p).fill(0));
+    for (let i = 0; i < n; i++) {
+      for (let k = 0; k < q; k++) {
+        const a = A[i][k];
+        if (a === 0) continue;
+        for (let j = 0; j < p; j++) C[i][j] += a * B[k][j];
+      }
+    }
+    return C;
+  }
+
+  function transpose(A) {
+    return A[0].map((_, j) => A.map((row) => row[j]));
+  }
+
+  // In-place Cholesky (lower triangle). Returns false for a mechanism.
+  function cholesky(A, n, tol) {
+    for (let j = 0; j < n; j++) {
+      let s = A[j * n + j];
+      for (let k = 0; k < j; k++) s -= A[j * n + k] * A[j * n + k];
+      if (!(s > tol)) return false;
+      const d = Math.sqrt(s);
+      A[j * n + j] = d;
+      for (let i = j + 1; i < n; i++) {
+        let t = A[i * n + j];
+        for (let k = 0; k < j; k++) t -= A[i * n + k] * A[j * n + k];
+        A[i * n + j] = t / d;
+      }
+    }
+    return true;
+  }
+
+  function cholSolve(A, n, b) {
+    const y = new Float64Array(n);
+    for (let i = 0; i < n; i++) {
+      let s = b[i];
+      for (let k = 0; k < i; k++) s -= A[i * n + k] * y[k];
+      y[i] = s / A[i * n + i];
+    }
+    const x = new Float64Array(n);
+    for (let i = n - 1; i >= 0; i--) {
+      let s = y[i];
+      for (let k = i + 1; k < n; k++) s -= A[k * n + i] * x[k];
+      x[i] = s / A[i * n + i];
+    }
+    return x;
+  }
+
+  /* Convert loads from a structure definition into solver loads.
+   *   point : { node } or { member, at }, dir [dx, dy], value
+   *   moment: { node }, sense 'ccw' | 'cw', value
+   *   udl   : { members: [..] }, dir [dx, dy], value (per unit length)
+   */
+  function resolveLoad(model, ld) {
+    const value = ld.value ?? (ld.type === 'udl' ? 5 : 10);
+    if (ld.type === 'point') {
+      const node = ld.node !== undefined ? model.nameToNode[ld.node] : model.pointNode[keyOf(ld.member, ld.at)];
+      if (node === undefined) throw new Error('Point load position not found');
+      const [dx, dy] = unit(ld.dir);
+      return [{ kind: 'force', node, fx: value * dx, fy: value * dy }];
+    }
+    if (ld.type === 'moment') {
+      const node = model.nameToNode[ld.node];
+      return [{ kind: 'moment', node, m: ld.sense === 'cw' ? -value : value }];
+    }
+    if (ld.type === 'udl') {
+      const [dx, dy] = unit(ld.dir);
+      const list = ld.members ?? [ld.member];
+      return list.map((mi) => ({ kind: 'udl', member: mi, wx: value * dx, wy: value * dy }));
+    }
+    throw new Error(`Unknown load type ${ld.type}`);
+  }
+
+  function unit(v) {
+    const n = Math.hypot(v[0], v[1]) || 1;
+    return [v[0] / n, v[1] / n];
+  }
+
+  /* Solve for a list of solver loads. Returns displacements and the local
+   * distributed load on every element (needed for internal forces). */
+  // Find the element and local distance for position t (0..1) along a member
+  function locate(model, mi, t) {
+    const els = model.members[mi].elements;
+    for (const ei of els) {
+      const e = model.elements[ei];
+      if (t <= e.t1 + 1e-12) {
+        const a = ((t - e.t0) / (e.t1 - e.t0)) * e.L;
+        return { ei, a: Math.max(0, Math.min(e.L, a)) };
+      }
+    }
+    const last = els[els.length - 1];
+    return { ei: last, a: model.elements[last].L };
+  }
+
+  function addToF(F, e, p) {
+    for (const o of [0, 3]) {
+      F[e.dofs[o]] += e.c * p[o] - e.s * p[o + 1];
+      F[e.dofs[o + 1]] += e.s * p[o] + e.c * p[o + 1];
+      F[e.dofs[o + 2]] += p[o + 2];
+    }
+  }
+
+  function solve(model, loads) {
+    const F = new Float64Array(model.nDof);
+    const dist = model.elements.map(() => ({ wx: 0, wy: 0 }));
+    const pl = model.elements.map(() => []);
+    loads.forEach((ld) => {
+      if (ld.kind === 'pointOn') {
+        // Point load anywhere along a member: consistent (fixed-end) loads on its element
+        const { ei, a } = locate(model, ld.member, ld.t);
+        const e = model.elements[ei];
+        const Px = ld.fx * e.c + ld.fy * e.s;
+        const Py = -ld.fx * e.s + ld.fy * e.c;
+        pl[ei].push({ a, Px, Py });
+        addToF(F, e, pointEquivalent(e, a, Px, Py));
+      } else if (ld.kind === 'force') {
+        F[2 * ld.node] += ld.fx;
+        F[2 * ld.node + 1] += ld.fy;
+      } else if (ld.kind === 'moment') {
+        F[model.rotDofsAt(ld.node)[0]] += ld.m;
+      } else if (ld.kind === 'udl') {
+        model.members[ld.member].elements.forEach((ei) => {
+          const e = model.elements[ei];
+          const wxl = ld.wx * e.c + ld.wy * e.s;
+          const wyl = -ld.wx * e.s + ld.wy * e.c;
+          dist[ei].wx += wxl;
+          dist[ei].wy += wyl;
+          addToF(F, e, equivalentLoads(e, wxl, wyl));
+        });
+      }
+    });
+    const d = new Float64Array(model.nDof);
+    if (!model.stable) return { d, dist, pl, F, ok: false };
+    const Ff = new Float64Array(model.free.length);
+    model.free.forEach((dof, a) => { Ff[a] = F[dof]; });
+    const x = cholSolve(model.Lc, model.free.length, Ff);
+    model.free.forEach((dof, a) => { d[dof] = x[a]; });
+    return { d, dist, pl, F, ok: true };
+  }
+
+  function equivalentLoads(e, wxl, wyl) {
+    const L = e.L;
+    return [wxl * L / 2, wyl * L / 2, wyl * L * L / 12, wxl * L / 2, wyl * L / 2, -wyl * L * L / 12];
+  }
+
+  // Consistent nodal loads for a point load at distance a from the element start
+  function pointEquivalent(e, a, Px, Py) {
+    const L = e.L;
+    const b = L - a;
+    return [
+      (Px * b) / L,
+      (Py * b * b * (3 * a + b)) / L ** 3,
+      (Py * a * b * b) / L ** 2,
+      (Px * a) / L,
+      (Py * a * a * (a + 3 * b)) / L ** 3,
+      (-Py * a * a * b) / L ** 2,
+    ];
+  }
+
+  // Local end forces acting on the element: f = k·d_local − p_equivalent
+  function endForces(model, result, ei) {
+    const e = model.elements[ei];
+    const dg = e.dofs.map((dof) => result.d[dof]);
+    const dl = [
+      e.c * dg[0] + e.s * dg[1], -e.s * dg[0] + e.c * dg[1], dg[2],
+      e.c * dg[3] + e.s * dg[4], -e.s * dg[3] + e.c * dg[4], dg[5],
+    ];
+    const k = localK(e);
+    const { wx, wy } = result.dist[ei];
+    const p = equivalentLoads(e, wx, wy);
+    (result.pl ? result.pl[ei] : []).forEach((q) => {
+      const pq = pointEquivalent(e, q.a, q.Px, q.Py);
+      for (let i = 0; i < 6; i++) p[i] += pq[i];
+    });
+    const f = k.map((row, a) => row.reduce((acc, v, b) => acc + v * dl[b], 0) - p[a]);
+    return { f, dl };
+  }
+
+  /* Sample every member: undeformed point, global displacement and N, V, M.
+   * Returns one array of points per member, ordered start → end.
+   *
+   * Each element gives a fixed number of points (perElement + 3): both of its
+   * ends, so jumps at nodes are kept, plus a left/right pair at its point load
+   * (parked at the element start when there is none). Shear and axial jumps
+   * then draw as vertical lines and moment peaks land exactly under the load.
+   * Pair points are flagged with slot: true. */
+  function sample(model, result, perElement) {
+    const nS = perElement || 6;
+    return model.members.map((m) => {
+      const pts = [];
+      m.elements.forEach((ei) => {
+        const e = model.elements[ei];
+        const { f, dl } = endForces(model, result, ei);
+        const { wx, wy } = result.dist[ei];
+        const pls = result.pl ? result.pl[ei] : [];
+        const L = e.L;
+        // side 'L' takes values just left of a point load at x, 'R' just right
+        const evalAt = (x, side) => {
+          const xi = x / L;
+          const H1 = 1 - 3 * xi ** 2 + 2 * xi ** 3;
+          const H2 = L * (xi - 2 * xi ** 2 + xi ** 3);
+          const H3 = 3 * xi ** 2 - 2 * xi ** 3;
+          const H4 = L * (-(xi ** 2) + xi ** 3);
+          let v = H1 * dl[1] + H2 * dl[2] + H3 * dl[4] + H4 * dl[5] + (wy * x * x * (L - x) ** 2) / (24 * e.EI);
+          let u = dl[0] + (dl[3] - dl[0]) * xi + (wx * x * (L - x)) / (2 * e.EA);
+          let N = -(f[0] + wx * x);
+          let V = f[1] + wy * x;
+          let M = -f[2] + f[1] * x + (wy * x * x) / 2;
+          pls.forEach(({ a, Px, Py }) => {
+            const b = L - a;
+            // Fixed-fixed particular solution for a point load at a
+            if (x < a || (x === a && side === 'L')) {
+              v += (Py * b * b * x * x * (3 * a * L - (3 * a + b) * x)) / (6 * e.EI * L ** 3);
+              u += (Px * b * x) / (e.EA * L);
+            } else {
+              const r = L - x;
+              v += (Py * a * a * r * r * (3 * b * L - (3 * b + a) * r)) / (6 * e.EI * L ** 3);
+              u += (Px * a * r) / (e.EA * L);
+              N -= Px;
+              V += Py;
+              M += Py * (x - a);
+            }
+          });
+          return {
+            x: model.nodes[e.i].x + e.c * x,
+            y: model.nodes[e.i].y + e.s * x,
+            ux: e.c * u - e.s * v,
+            uy: e.s * u + e.c * v,
+            N, V, M,
+            nx: -e.s,
+            ny: e.c,
+            t: e.t0 + (e.t1 - e.t0) * xi,
+            e: ei,
+            xi,
+          };
+        };
+        const a = pls.length ? pls[0].a : 0;
+        const list = [];
+        for (let q = 0; q <= nS; q++) list.push({ x: (q / nS) * L, side: q === nS ? 'L' : 'R', slot: false });
+        // At x = 0 a grid point is the value just right of the start node; at x = L just left of the end node
+        list[0].side = 'R';
+        const before = list.filter((g) => g.x < a || (g.x === a && a > 0));
+        const after = list.filter((g) => !(g.x < a || (g.x === a && a > 0)));
+        const pair = [{ x: a, side: 'L', slot: true }, { x: a, side: 'R', slot: true }];
+        [...before, ...pair, ...after].forEach((g) => {
+          const pt = evalAt(g.x, g.side);
+          pt.slot = g.slot;
+          pts.push(pt);
+        });
+      });
+      return pts;
+    });
+  }
+
+  // Displacements from a unit Fx and a unit Fy at a node (for dragging)
+  function nodeFlexibility(model, node) {
+    const rx = solve(model, [{ kind: 'force', node, fx: 1, fy: 0 }]);
+    const ry = solve(model, [{ kind: 'force', node, fx: 0, fy: 1 }]);
+    const C = [
+      [rx.d[2 * node], ry.d[2 * node]],
+      [rx.d[2 * node + 1], ry.d[2 * node + 1]],
+    ];
+    return { rx, ry, C };
+  }
+
+  // Linear combination of two results (same model)
+  function combine(r1, a1, r2, a2) {
+    const d = r1.d.map((v, i) => a1 * v + a2 * r2.d[i]);
+    const dist = r1.dist.map((w, i) => ({ wx: a1 * w.wx + a2 * r2.dist[i].wx, wy: a1 * w.wy + a2 * r2.dist[i].wy }));
+    const scale = (list, s) => (list || []).map((q) => ({ a: q.a, Px: q.Px * s, Py: q.Py * s }));
+    const pl = r1.dist.map((_, i) => [...scale(r1.pl && r1.pl[i], a1), ...scale(r2.pl && r2.pl[i], a2)]);
+    return { d: Float64Array.from(d), dist, pl, ok: r1.ok && r2.ok };
+  }
+
+  // Support reactions = K·d − F at restrained DOFs (used by the tests)
+  function reactions(model, result) {
+    const out = {};
+    model.fixed.forEach((dof) => {
+      let s = -result.F[dof];
+      for (let b = 0; b < model.nDof; b++) s += model.K[dof * model.nDof + b] * result.d[b];
+      out[dof] = s;
+    });
+    return out;
+  }
+
+  const api = { buildModel, resolveLoad, solve, sample, nodeFlexibility, combine, reactions, endForces, SUPPORT_DOFS };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.Frame2D = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+/* ==================================================================
+ * STRUCTURES — edit this list to add your own beams and frames.
+ *
+ * Each structure:
+ *   id       short name used in the page address (…html#portal-fixed)
+ *   name     shown in the list and title block
+ *   prompt   one question for students (optional)
+ *   nodes    { name: [x, y] } in metres, y upwards
+ *   members  [start, end] or [start, end, { EI: 2 }] (default EI = 1).
+ *            Define beams left to right and columns bottom to top so
+ *            shear signs read the usual way.
+ *   supports { node: 'fixed' | 'pin' | 'roller' | 'rollerH' }
+ *            roller  = vertical reaction (rolls horizontally)
+ *            rollerH = horizontal reaction (slides vertically)
+ *   hinges   [node, …] internal pins where members meet
+ *   loads    each one becomes a clickable arrow:
+ *     { type: 'point', node: 'B', dir: [0, -1], label: 'P' }
+ *     { type: 'point', member: 0, at: 0.5, dir: [0, -1], label: 'P' }
+ *         (at = position along the member, 0 = start, 1 = end)
+ *     { type: 'udl', members: [0, 1], dir: [0, -1], label: 'w' }
+ *     { type: 'moment', node: 'B', sense: 'cw' | 'ccw', label: 'M' }
+ *     Optional value: point 10, udl 2.5 per metre, moment 20.
+ *     Only the relative sizes matter, since drawings are scaled to fit.
+ * ================================================================== */
+const STRUCTURES = [
+  {
+    id: 'simply-supported',
+    name: 'Simply supported beam',
+    prompt: 'Add Q to P. Does the point of maximum deflection move?',
+    nodes: { A: [0, 0], B: [8, 0] },
+    members: [['A', 'B']],
+    supports: { A: 'pin', B: 'roller' },
+    loads: [
+      { type: 'point', member: 0, at: 0.5, dir: [0, -1], label: 'P' },
+      { type: 'point', member: 0, at: 0.25, dir: [0, -1], label: 'Q' },
+      { type: 'udl', members: [0], dir: [0, -1], label: 'w' },
+      { type: 'moment', node: 'B', sense: 'cw', label: 'M' },
+    ],
+  },
+  {
+    id: 'cantilever',
+    name: 'Cantilever',
+    prompt: 'A tip moment bends the beam into a circular arc. How is the shape under P different?',
+    nodes: { A: [0, 0], B: [6, 0] },
+    members: [['A', 'B']],
+    supports: { A: 'fixed' },
+    loads: [
+      { type: 'point', node: 'B', dir: [0, -1], label: 'P' },
+      { type: 'udl', members: [0], dir: [0, -1], label: 'w' },
+      { type: 'moment', node: 'B', sense: 'ccw', label: 'M' },
+    ],
+  },
+  {
+    id: 'propped-cantilever',
+    name: 'Propped cantilever',
+    prompt: 'Where does the bending moment change sign? That is the point of contraflexure.',
+    nodes: { A: [0, 0], B: [8, 0] },
+    members: [['A', 'B']],
+    supports: { A: 'fixed', B: 'roller' },
+    loads: [
+      { type: 'udl', members: [0], dir: [0, -1], label: 'w' },
+      { type: 'point', member: 0, at: 0.5, dir: [0, -1], label: 'P' },
+    ],
+  },
+  {
+    id: 'fixed-ended',
+    name: 'Fixed-ended beam',
+    prompt: 'How many points of contraflexure can you find?',
+    nodes: { A: [0, 0], B: [8, 0] },
+    members: [['A', 'B']],
+    supports: { A: 'fixed', B: 'fixed' },
+    loads: [
+      { type: 'udl', members: [0], dir: [0, -1], label: 'w' },
+      { type: 'point', member: 0, at: 0.5, dir: [0, -1], label: 'P' },
+    ],
+  },
+  {
+    id: 'overhanging',
+    name: 'Overhanging beam',
+    prompt: 'Load only the overhang. Which part of the main span lifts?',
+    nodes: { A: [0, 0], B: [6, 0], C: [8.5, 0] },
+    members: [['A', 'B'], ['B', 'C']],
+    supports: { A: 'pin', B: 'roller' },
+    loads: [
+      { type: 'point', node: 'C', dir: [0, -1], label: 'P' },
+      { type: 'udl', members: [0], dir: [0, -1], label: 'w' },
+      { type: 'point', member: 0, at: 0.5, dir: [0, -1], label: 'Q' },
+    ],
+  },
+  {
+    id: 'two-span',
+    name: 'Two-span continuous beam',
+    prompt: 'Load one span only. What does the other span do?',
+    nodes: { A: [0, 0], B: [6, 0], C: [12, 0] },
+    members: [['A', 'B'], ['B', 'C']],
+    supports: { A: 'pin', B: 'roller', C: 'roller' },
+    loads: [
+      { type: 'udl', members: [0], dir: [0, -1], label: 'w₁' },
+      { type: 'udl', members: [1], dir: [0, -1], label: 'w₂' },
+      { type: 'point', member: 1, at: 0.5, dir: [0, -1], label: 'P' },
+    ],
+  },
+  {
+    id: 'portal-fixed',
+    name: 'Portal frame, fixed bases',
+    prompt: 'Under H alone, where does each column change curvature?',
+    nodes: { A: [0, 0], B: [0, 5], C: [7, 5], D: [7, 0] },
+    members: [['A', 'B'], ['B', 'C'], ['D', 'C']],
+    supports: { A: 'fixed', D: 'fixed' },
+    loads: [
+      { type: 'point', node: 'B', dir: [1, 0], label: 'H' },
+      { type: 'udl', members: [1], dir: [0, -1], label: 'w' },
+      { type: 'point', member: 1, at: 0.5, dir: [0, -1], label: 'P' },
+    ],
+  },
+  {
+    id: 'portal-pinned',
+    name: 'Portal frame, pinned bases',
+    prompt: 'Compare the sway with the fixed-base frame. Why is it larger?',
+    nodes: { A: [0, 0], B: [0, 5], C: [7, 5], D: [7, 0] },
+    members: [['A', 'B'], ['B', 'C'], ['D', 'C']],
+    supports: { A: 'pin', D: 'pin' },
+    loads: [
+      { type: 'point', node: 'B', dir: [1, 0], label: 'H' },
+      { type: 'udl', members: [1], dir: [0, -1], label: 'w' },
+    ],
+  },
+  {
+    id: 'three-hinged',
+    name: 'Three-hinged frame',
+    prompt: 'The hinge carries no moment. Can you see the kink in the deflected shape there?',
+    nodes: { A: [0, 0], B: [0, 5], G: [3.5, 5], C: [7, 5], D: [7, 0] },
+    members: [['A', 'B'], ['B', 'G'], ['G', 'C'], ['D', 'C']],
+    supports: { A: 'pin', D: 'pin' },
+    hinges: ['G'],
+    loads: [
+      { type: 'point', node: 'B', dir: [1, 0], label: 'H' },
+      { type: 'udl', members: [1, 2], dir: [0, -1], label: 'w' },
+      { type: 'point', node: 'G', dir: [0, -1], label: 'P' },
+    ],
+  },
+  {
+    id: 'pitched-portal',
+    name: 'Pitched portal frame',
+    prompt: 'Why does the ridge drop under the roof load, and which way do the eaves move?',
+    nodes: { A: [0, 0], B: [0, 4], C: [5, 6], D: [10, 4], E: [10, 0] },
+    members: [['A', 'B'], ['B', 'C'], ['C', 'D'], ['E', 'D']],
+    supports: { A: 'fixed', E: 'fixed' },
+    loads: [
+      { type: 'udl', members: [1, 2], dir: [0, -1], label: 'w' },
+      { type: 'point', node: 'B', dir: [1, 0], label: 'H' },
+    ],
+  },
+  {
+    id: 'l-frame',
+    name: 'L-shaped cantilever frame',
+    prompt: 'Why does a vertical load at the tip make the column bend?',
+    nodes: { A: [0, 0], B: [0, 5], C: [4.5, 5] },
+    members: [['A', 'B'], ['B', 'C']],
+    supports: { A: 'fixed' },
+    loads: [
+      { type: 'point', node: 'C', dir: [0, -1], label: 'P' },
+      { type: 'point', node: 'C', dir: [1, 0], label: 'H' },
+    ],
+  },
+];
+
+</script>
+<script>
+(function () {
+  'use strict';
+
+  const S = window.Frame2D;
+  const SVGNS = 'http://www.w3.org/2000/svg';
+  const SAMPLES = 6; // drawing points per element
+  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const QUANTITY = {
+    M: { name: 'Bending moment' },
+    V: { name: 'Shear force' },
+    N: { name: 'Axial force' },
+  };
+
+  const $ = (id) => document.getElementById(id);
+  const drawing = $('drawing');
+  const listFormat = typeof Intl !== 'undefined' && Intl.ListFormat
+    ? new Intl.ListFormat('en', { style: 'long', type: 'conjunction' })
+    : { format: (a) => a.join(', ') };
+
+  const state = {
+    index: 0,
+    diagram: 'M',
+    showDeflected: true,
+    active: new Set(),
+    ctx: null,
+    shown: null,
+    target: null,
+    anim: null,
+    drag: null,
+    press: null,      // pointer pressed on a load arrow (tap or move)
+    lastPress: 0,
+    lastMoved: null,  // last point load moved or resized, reported in the status line
+    frozen: null,     // display scales held fixed while a load's size changes
+  };
+
+  /* ---------- small helpers ---------- */
+
+  function svgEl(tag, attrs, parent) {
+    const node = document.createElementNS(SVGNS, tag);
+    if (attrs) Object.entries(attrs).forEach(([k, v]) => node.setAttribute(k, v));
+    if (parent) parent.appendChild(node);
+    return node;
+  }
+  const f3 = (v) => (Math.round(v * 1000) / 1000).toString();
+  const P = (x, y) => `${f3(x)},${f3(-y)}`; // world (y up) → SVG (y down)
+  const unit = (v) => {
+    const n = Math.hypot(v[0], v[1]) || 1;
+    return [v[0] / n, v[1] / n];
+  };
+  const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+
+  /* ---------- per-structure preparation ---------- */
+
+  function flatten(members) {
+    const n = members.reduce((a, m) => a + m.length, 0);
+    const out = {
+      n,
+      x: new Float64Array(n), y: new Float64Array(n),
+      nx: new Float64Array(n), ny: new Float64Array(n),
+      ux: new Float64Array(n), uy: new Float64Array(n),
+      M: new Float64Array(n), V: new Float64Array(n), N: new Float64Array(n),
+      e: new Int32Array(n), xi: new Float64Array(n), slot: new Uint8Array(n),
+      ranges: [],
+    };
+    let k = 0;
+    members.forEach((pts) => {
+      const start = k;
+      pts.forEach((p) => {
+        out.x[k] = p.x; out.y[k] = p.y; out.nx[k] = p.nx; out.ny[k] = p.ny;
+        out.ux[k] = p.ux; out.uy[k] = p.uy;
+        out.M[k] = p.M; out.V[k] = p.V; out.N[k] = p.N;
+        out.e[k] = p.e; out.xi[k] = p.xi; out.slot[k] = p.slot ? 1 : 0;
+        k++;
+      });
+      out.ranges.push([start, k]);
+    });
+    return out;
+  }
+
+  function prepare(st) {
+    const model = S.buildModel(st);
+    const size = model.size;
+    const base = flatten(S.sample(model, S.solve(model, []), SAMPLES));
+    const loads = st.loads || [];
+    const b = model.bounds;
+    const mx = size * 0.2;
+    const mTop = size * 0.21;
+    const mBottom = size * 0.21;
+    const viewBox = [b.minX - mx, -(b.maxY + mTop), b.maxX - b.minX + 2 * mx, b.maxY - b.minY + mTop + mBottom];
+    const EI = st.EI ?? 1;
+    const ctx = { st, model, size, base, loads, viewBox, lamMin: 1e-4 * (size ** 3) / EI };
+    ctx.pos = loads.map((ld) => (ld.type === 'point' ? defaultPos(model, ld) : null));
+    ctx.mag = loads.map(() => 1); // magnitude as a multiple of the defined value
+    ctx.unitResults = loads.map((_, li) => solveLoad(ctx, li));
+    return ctx;
+  }
+
+  // Point loads live at a position { member, t } so students can move them
+  function defaultPos(model, ld) {
+    if (ld.member !== undefined) return { member: ld.member, t: ld.at };
+    const ni = model.nameToNode[ld.node];
+    const mi = model.members.findIndex((m) => m.ia === ni || m.ib === ni);
+    return { member: mi, t: model.members[mi].ia === ni ? 0 : 1 };
+  }
+
+  function solveLoad(ctx, li) {
+    const ld = ctx.loads[li];
+    if (ld.type === 'point') {
+      const [dx, dy] = unit(ld.dir);
+      const v = (ld.value ?? 10) * ctx.mag[li];
+      const p = ctx.pos[li];
+      return S.solve(ctx.model, [{ kind: 'pointOn', member: p.member, t: p.t, fx: v * dx, fy: v * dy }]);
+    }
+    return S.solve(ctx.model, S.resolveLoad(ctx.model, ld));
+  }
+
+  /* ---------- display states (what is drawn, already scaled) ---------- */
+
+  function blank(ctx) {
+    const b = ctx.base;
+    const n = b.n;
+    return {
+      x: b.x, y: b.y, xi: b.xi, slot: b.slot,
+      defl: new Float64Array(2 * n),
+      ord: { M: new Float64Array(n), V: new Float64Array(n), N: new Float64Array(n) },
+      zero: { M: true, V: true, N: true },
+      empty: true,
+    };
+  }
+
+  function displayOf(ctx, result, mode, frozen) {
+    const f = flatten(S.sample(ctx.model, result, SAMPLES));
+    const n = f.n;
+    const size = ctx.size;
+    let maxU = 0;
+    for (let i = 0; i < n; i++) maxU = Math.max(maxU, Math.hypot(f.ux[i], f.uy[i]));
+    const empty = !(maxU > 1e-9);
+    let s = mode === 'drag' ? 1 : empty ? 0 : (0.11 * size) / maxU;
+    if (frozen && frozen.s > 0 && !empty) s = frozen.s;
+    const defl = new Float64Array(2 * n);
+    for (let i = 0; i < n; i++) {
+      defl[2 * i] = f.ux[i] * s;
+      defl[2 * i + 1] = f.uy[i] * s;
+    }
+    const peak = { M: 0, V: 0, N: 0 };
+    for (let i = 0; i < n; i++) {
+      peak.M = Math.max(peak.M, Math.abs(f.M[i]));
+      peak.V = Math.max(peak.V, Math.abs(f.V[i]));
+      peak.N = Math.max(peak.N, Math.abs(f.N[i]));
+    }
+    const ref = Math.max(peak.M / size, peak.V, peak.N);
+    const ord = {};
+    const zero = {};
+    const scales = { s, k: {} };
+    ['M', 'V', 'N'].forEach((q) => {
+      const normal = q === 'M' ? peak.M / size : peak[q];
+      zero[q] = !(ref > 1e-12) || normal < 1e-6 * ref;
+      let k = zero[q] ? 0 : (0.15 * size) / peak[q];
+      if (frozen && frozen.k[q] > 0 && !zero[q]) k = frozen.k[q];
+      scales.k[q] = k;
+      const arr = new Float64Array(n);
+      // Bending moment is plotted on the tension side (local −y for sagging)
+      for (let i = 0; i < n; i++) arr[i] = (q === 'M' ? -f.M[i] : f[q][i]) * k;
+      ord[q] = arr;
+    });
+    return { x: f.x, y: f.y, xi: f.xi, slot: f.slot, defl, ord, zero, empty, scales };
+  }
+
+  function mixDisplay(from, to, gD, gO) {
+    const lerp = (a, b, g) => {
+      const out = new Float64Array(b.length);
+      for (let i = 0; i < b.length; i++) out[i] = b[i] + (a[i] - b[i]) * g;
+      return out;
+    };
+    return {
+      // sample points can slide along an element when a point load moves
+      x: lerp(from.x, to.x, gO),
+      y: lerp(from.y, to.y, gO),
+      xi: to.xi,
+      slot: to.slot,
+      defl: lerp(from.defl, to.defl, gD),
+      ord: { M: lerp(from.ord.M, to.ord.M, gO), V: lerp(from.ord.V, to.ord.V, gO), N: lerp(from.ord.N, to.ord.N, gO) },
+      zero: {
+        M: to.zero.M && (gO < 0.01 || from.zero.M),
+        V: to.zero.V && (gO < 0.01 || from.zero.V),
+        N: to.zero.N && (gO < 0.01 || from.zero.N),
+      },
+      empty: to.empty && (Math.abs(gD) < 0.01 || from.empty),
+    };
+  }
+
+  function loadDisplay(ctx) {
+    const idx = [...state.active];
+    if (!idx.length || !ctx.model.stable) return blank(ctx);
+    let r = ctx.unitResults[idx[0]];
+    for (let k = 1; k < idx.length; k++) r = S.combine(r, 1, ctx.unitResults[idx[k]], 1);
+    return displayOf(ctx, r, 'load', state.frozen);
+  }
+
+  function animateTo(target, kind) {
+    state.target = target;
+    const from = state.shown;
+    if (reduceMotion || !from) {
+      state.anim = null;
+      state.shown = target;
+      draw();
+      return;
+    }
+    const running = !!state.anim;
+    state.anim = { from, to: target, t0: performance.now(), dur: kind === 'spring' ? 760 : 280, kind };
+    if (!running) requestAnimationFrame(step);
+  }
+
+  function step(now) {
+    const a = state.anim;
+    if (!a) return;
+    const t = Math.min(1, (now - a.t0) / a.dur);
+    let gD;
+    let gO;
+    if (a.kind === 'spring') {
+      gD = Math.exp(-4.6 * t) * Math.cos(3 * Math.PI * t);
+      gO = 1 - ease(Math.min(1, t * 1.6));
+    } else {
+      gD = gO = 1 - ease(t);
+    }
+    state.shown = t < 1 ? mixDisplay(a.from, a.to, gD, gO) : a.to;
+    draw();
+    if (t < 1) requestAnimationFrame(step);
+    else state.anim = null;
+  }
+
+  /* ---------- static drawing: members, supports, loads ---------- */
+
+  const layers = {};
+
+  function attachedDirs(model, nodeName) {
+    const ni = model.nameToNode[nodeName];
+    const out = [];
+    model.members.forEach((m) => {
+      if (m.ia === ni || m.ib === ni) {
+        const other = model.nodes[m.ia === ni ? m.ib : m.ia];
+        const me = model.nodes[ni];
+        out.push(unit([other.x - me.x, other.y - me.y]));
+      }
+    });
+    return out;
+  }
+
+  function snapAxis(v) {
+    return Math.abs(v[0]) > Math.abs(v[1]) ? [Math.sign(v[0]) || 1, 0] : [0, Math.sign(v[1]) || -1];
+  }
+
+  function supportShapes(model, name, type, size) {
+    const nd = model.nodes[model.nameToNode[name]];
+    const s = size * 0.03;
+    const dirs = attachedDirs(model, name);
+    const avg = dirs.reduce((a, d) => [a[0] + d[0], a[1] + d[1]], [0, 0]);
+    let down = [0, -1];
+    if (type === 'fixed' || type === 'rollerH') down = snapAxis([-avg[0], -avg[1]]);
+    if (type === 'rollerH' && down[0] === 0) down = [-1, 0];
+    const along = [-down[1], down[0]];
+    const pt = (a, d) => [nd.x + along[0] * a + down[0] * d, nd.y + along[1] * a + down[1] * d];
+    const line = (p, q) => `M${P(...p)}L${P(...q)}`;
+    const ticks = (depth, from, to, count) => {
+      let d = '';
+      for (let k = 0; k < count; k++) {
+        const a = from + ((to - from) * k) / (count - 1);
+        d += line(pt(a, depth), pt(a - 0.45 * s, depth + 0.5 * s));
+      }
+      return d;
+    };
+    const shapes = [];
+    if (type === 'fixed') {
+      shapes.push({ cls: 'support wall', d: line(pt(-1.7 * s, 0), pt(1.7 * s, 0)) });
+      shapes.push({ cls: 'support', d: ticks(0, -1.3 * s, 1.7 * s, 6) });
+    } else if (type === 'pin') {
+      shapes.push({ cls: 'support-fill', d: `M${P(...pt(0, 0))}L${P(...pt(-s, 1.7 * s))}L${P(...pt(s, 1.7 * s))}Z` });
+      shapes.push({ cls: 'support', d: line(pt(-1.7 * s, 1.7 * s), pt(1.7 * s, 1.7 * s)) + ticks(1.7 * s, -1.3 * s, 1.7 * s, 6) });
+    } else {
+      shapes.push({ cls: 'support-fill', d: `M${P(...pt(0, 0))}L${P(...pt(-s, 1.35 * s))}L${P(...pt(s, 1.35 * s))}Z` });
+      [-0.55, 0.55].forEach((a) => {
+        const c = pt(a * s, 1.67 * s);
+        shapes.push({ circle: true, cls: 'support-fill', cx: c[0], cy: -c[1], r: 0.3 * s });
+      });
+      shapes.push({ cls: 'support', d: line(pt(-1.7 * s, 1.98 * s), pt(1.7 * s, 1.98 * s)) + ticks(1.98 * s, -1.3 * s, 1.7 * s, 6) });
+    }
+    return shapes;
+  }
+
+  function drawFrame(model, st, size, gMembers, gSupports) {
+    let d = '';
+    model.members.forEach((m) => {
+      const a = model.nodes[m.ia];
+      const b = model.nodes[m.ib];
+      d += `M${P(a.x, a.y)}L${P(b.x, b.y)}`;
+    });
+    svgEl('path', { class: 'member', d }, gMembers);
+    Object.entries(st.supports || {}).forEach(([name, type]) => {
+      supportShapes(model, name, type, size).forEach((sh) => {
+        if (sh.circle) svgEl('circle', { class: sh.cls, cx: f3(sh.cx), cy: f3(sh.cy), r: f3(sh.r) }, gSupports);
+        else svgEl('path', { class: sh.cls, d: sh.d }, gSupports);
+      });
+    });
+  }
+
+  function arrow(tail, tip, head) {
+    const d = unit([tip[0] - tail[0], tip[1] - tail[1]]);
+    const back = [tip[0] - d[0] * head, tip[1] - d[1] * head];
+    const w = head * 0.42;
+    const p1 = [back[0] - d[1] * w, back[1] + d[0] * w];
+    const p2 = [back[0] + d[1] * w, back[1] - d[0] * w];
+    return {
+      shaft: `M${P(...tail)}L${P(...back)}`,
+      head: `M${P(...tip)}L${P(...p1)}L${P(...p2)}Z`,
+    };
+  }
+
+  function pointAt(ctx, li) {
+    const { model } = ctx;
+    const p = ctx.pos[li];
+    const m = model.members[p.member];
+    const A = model.nodes[m.ia];
+    const B = model.nodes[m.ib];
+    const pt = [A.x + (B.x - A.x) * p.t, A.y + (B.y - A.y) * p.t];
+    if (p.t < 1e-9) return { pt, dirs: attachedDirs(model, m.a) };
+    if (p.t > 1 - 1e-9) return { pt, dirs: attachedDirs(model, m.b) };
+    const u = unit([B.x - A.x, B.y - A.y]);
+    return { pt, dirs: [u, [-u[0], -u[1]]] };
+  }
+
+  // Draw a point load as a pull (arrow leaving the point) if a push would sit on a member
+  const isPull = (dirs, d) => dirs.some((u) => u[0] * -d[0] + u[1] * -d[1] > 0.85);
+
+  const ARROW = 0.13;  // arrow length at the defined magnitude, as a fraction of structure size
+  const MAG_MAX = 2;   // magnitudes run from −2 to +2 times the defined value
+
+  // Arrow geometry for a point load; its length is proportional to the magnitude
+  function pointGeom(ctx, li) {
+    const { pt, dirs } = pointAt(ctx, li);
+    const m = ctx.mag[li];
+    const d0 = unit(ctx.loads[li].dir);
+    const d = m < 0 ? [-d0[0], -d0[1]] : d0;
+    const size = ctx.size;
+    const fs = size * 0.036;
+    const gap = size * 0.012;
+    const len = size * ARROW * Math.max(Math.abs(m), 0.15);
+    const pull = isPull(dirs, d);
+    let tail;
+    let tip;
+    let lab;
+    if (!pull) {
+      tip = [pt[0] - d[0] * gap, pt[1] - d[1] * gap];
+      tail = [tip[0] - d[0] * len, tip[1] - d[1] * len];
+      lab = [tail[0] - d[0] * fs * 0.9, tail[1] - d[1] * fs * 0.9];
+    } else {
+      tail = [pt[0] + d[0] * gap, pt[1] + d[1] * gap];
+      tip = [tail[0] + d[0] * len, tail[1] + d[1] * len];
+      lab = [tip[0] + d[0] * fs * 0.9, tip[1] + d[1] * fs * 0.9];
+    }
+    return { pt, dirs, d, d0, pull, tail, tip, lab, len, gap, fs };
+  }
+
+  function directionWord(d) {
+    if (Math.abs(d[0]) > Math.abs(d[1])) return d[0] > 0 ? 'to the right' : 'to the left';
+    return d[1] > 0 ? 'upwards' : 'downwards';
+  }
+
+  function magnitudeText(ctx, li) {
+    const ld = ctx.loads[li];
+    const v = (ld.value ?? 10) * ctx.mag[li];
+    if (Math.abs(v) < 1e-9) return `${ld.label || 'Load'} = 0 kN`;
+    return `${ld.label || 'Load'} = ${Math.abs(v).toFixed(1)} kN ${directionWord(pointGeom(ctx, li).d)}`;
+  }
+
+  function positionText(ctx, li) {
+    const p = ctx.pos[li];
+    const m = ctx.model.members[p.member];
+    const A = ctx.model.nodes[m.ia];
+    const B = ctx.model.nodes[m.ib];
+    if (p.t < 1e-9) return `at ${m.a}`;
+    if (p.t > 1 - 1e-9) return `at ${m.b}`;
+    return `${(p.t * Math.hypot(B.x - A.x, B.y - A.y)).toFixed(1)} m from ${m.a}`;
+  }
+
+  function describeLoad(ld) {
+    if (ld.type === 'udl') return `Distributed load ${ld.label || ''}`;
+    if (ld.type === 'moment') return `Moment ${ld.label || ''}`;
+    return `${Math.abs(ld.dir[0]) > Math.abs(ld.dir[1]) ? 'Horizontal' : 'Vertical'} load ${ld.label || ''}`;
+  }
+
+  function drawLoad(ctx, ld, li, parent) {
+    const movable = ld.type === 'point';
+    const g = svgEl('g', {
+      class: movable ? 'load movable' : 'load',
+      tabindex: '0',
+      role: 'button',
+      'aria-pressed': 'false',
+      'aria-label': describeLoad(ld).trim() + (movable ? '. Left and right arrow keys move it, up and down change its size.' : ''),
+      'data-i': li,
+    }, parent);
+    buildGlyph(ctx, li, g);
+
+    g.addEventListener('pointerdown', (ev) => {
+      ev.stopPropagation();
+      if ((ev.pointerType === 'mouse' && ev.button !== 0) || state.drag) return;
+      ev.preventDefault();
+      state.press = { li, x: ev.clientX, y: ev.clientY, pointerId: ev.pointerId, moved: false, offset: null, down: toWorld(ev) };
+      try {
+        drawing.setPointerCapture(ev.pointerId);
+      } catch (e) {
+        /* capture is optional */
+      }
+    });
+    // Pointer presses toggle in pointerup; this catches assistive-technology clicks
+    g.addEventListener('click', () => {
+      if (performance.now() - state.lastPress < 600) return;
+      toggleLoad(li);
+    });
+    g.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Enter' || ev.key === ' ') {
+        ev.preventDefault();
+        toggleLoad(li);
+      } else if (movable && (ev.key === 'ArrowLeft' || ev.key === 'ArrowRight')) {
+        ev.preventDefault();
+        nudgeLoad(li, ev.key === 'ArrowLeft' ? -0.025 : 0.025);
+      } else if (movable && (ev.key === 'ArrowUp' || ev.key === 'ArrowDown')) {
+        ev.preventDefault();
+        const ctx = state.ctx;
+        if (!state.frozen && state.target && state.target.scales) state.frozen = state.target.scales;
+        state.active.add(li);
+        setMagnitude(li, Math.max(-MAG_MAX, Math.min(MAG_MAX, Math.round((ctx.mag[li] + (ev.key === 'ArrowUp' ? 0.1 : -0.1)) * 20) / 20)));
+        refreshLoads(true);
+      }
+    });
+    return g;
+  }
+
+  function buildGlyph(ctx, li, g) {
+    const { model, size } = ctx;
+    const ld = ctx.loads[li];
+    g.replaceChildren();
+    const hitG = svgEl('g', {}, g);
+    const glyph = svgEl('g', { class: 'glyph' }, g);
+    const headLen = size * 0.03;
+    const fontSize = size * 0.036;
+    const label = (x, y) => {
+      if (!ld.label) return;
+      const t = svgEl('text', { class: 'label', x: f3(x), y: f3(-y), 'font-size': f3(fontSize), 'text-anchor': 'middle', 'dominant-baseline': 'central' }, glyph);
+      t.textContent = ld.label;
+    };
+
+    if (ld.type === 'point') {
+      const gm = pointGeom(ctx, li);
+      const { d, pull, tail, tip, lab } = gm;
+      const a = arrow(tail, tip, headLen);
+      // Click target stops short of the structure so the point itself stays draggable
+      const side = pull ? 1 : -1;
+      const far = gm.gap + Math.max(gm.len, size * 0.07);
+      const near = gm.gap + Math.min(headLen, gm.len * 0.6);
+      svgEl('path', {
+        class: 'hit',
+        d: `M${P(gm.pt[0] + side * d[0] * far, gm.pt[1] + side * d[1] * far)}L${P(gm.pt[0] + side * d[0] * near, gm.pt[1] + side * d[1] * near)}`,
+      }, hitG);
+      svgEl('path', { class: 'shaft', d: a.shaft }, glyph);
+      svgEl('path', { class: 'head', d: a.head }, glyph);
+      label(...lab);
+    } else if (ld.type === 'udl') {
+      const d = unit(ld.dir);
+      const gap = size * 0.016;
+      const len = size * 0.075;
+      const tails = [];
+      (ld.members || [ld.member]).forEach((mi) => {
+        const m = model.members[mi];
+        const A = model.nodes[m.ia];
+        const B = model.nodes[m.ib];
+        const L = Math.hypot(B.x - A.x, B.y - A.y);
+        let count = Math.max(3, Math.round(L / (size * 0.075)));
+        if (count % 2 === 0) count += 1; // keeps arrows off midspan, where point loads usually sit
+        let shafts = '';
+        let heads = '';
+        const ends = [];
+        for (let k = 0; k <= count; k++) {
+          const t = k / count;
+          const p = [A.x + (B.x - A.x) * t, A.y + (B.y - A.y) * t];
+          const tip = [p[0] - d[0] * gap, p[1] - d[1] * gap];
+          const tail = [tip[0] - d[0] * len, tip[1] - d[1] * len];
+          const a = arrow(tail, tip, headLen * 0.8);
+          shafts += a.shaft;
+          heads += a.head;
+          ends.push({ tip, tail });
+          tails.push(tail);
+        }
+        const first = ends[0];
+        const last = ends[ends.length - 1];
+        svgEl('path', { class: 'hit area', d: `M${P(...first.tip)}L${P(...last.tip)}L${P(...last.tail)}L${P(...first.tail)}Z` }, hitG);
+        svgEl('path', { class: 'shaft', d: shafts + `M${P(...first.tail)}L${P(...last.tail)}` }, glyph);
+        svgEl('path', { class: 'head', d: heads }, glyph);
+      });
+      // Put the label where it is farthest from any point-load arrow
+      const others = ctx.loads.map((o, oi) => (o.type === 'point' ? pointAt(ctx, oi).pt : null)).filter(Boolean);
+      let spot = tails[Math.floor(tails.length / 2)];
+      let best = -1;
+      [0.5, 0.15, 0.85, 0.35, 0.65].forEach((fr) => {
+        const t = tails[Math.round(fr * (tails.length - 1))];
+        const clear = others.reduce((m, o) => Math.min(m, Math.hypot(o[0] - t[0], o[1] - t[1])), Infinity);
+        if (clear > best + size * 0.05) {
+          best = clear;
+          spot = t;
+        }
+      });
+      label(spot[0] - d[0] * fontSize * 0.9, spot[1] - d[1] * fontSize * 0.9);
+    } else if (ld.type === 'moment') {
+      const nd = model.nodes[model.nameToNode[ld.node]];
+      const dirs = attachedDirs(model, ld.node);
+      const avg = dirs.reduce((a, u) => [a[0] + u[0], a[1] + u[1]], [0, 0]);
+      const sup = (ctx.st.supports || {})[ld.node];
+      if (sup === 'pin' || sup === 'roller') avg[1] -= 1; // leave room for the support symbol below
+      const gapDir = Math.hypot(...avg) > 1e-6 ? Math.atan2(avg[1], avg[0]) : Math.PI;
+      const r = size * 0.06;
+      const a0 = gapDir + (50 * Math.PI) / 180;
+      const a1 = gapDir + (310 * Math.PI) / 180;
+      let d = '';
+      const steps = 28;
+      for (let k = 0; k <= steps; k++) {
+        const a = a0 + ((a1 - a0) * k) / steps;
+        d += `${k ? 'L' : 'M'}${P(nd.x + r * Math.cos(a), nd.y + r * Math.sin(a))}`;
+      }
+      const ccw = ld.sense !== 'cw';
+      const endA = ccw ? a1 : a0;
+      const tipPt = [nd.x + r * Math.cos(endA), nd.y + r * Math.sin(endA)];
+      const tan = ccw ? [-Math.sin(endA), Math.cos(endA)] : [Math.sin(endA), -Math.cos(endA)];
+      const a = arrow([tipPt[0] - tan[0] * headLen, tipPt[1] - tan[1] * headLen], tipPt, headLen);
+      svgEl('path', { class: 'hit', d }, hitG);
+      svgEl('path', { class: 'shaft', d }, glyph);
+      svgEl('path', { class: 'head', d: a.head }, glyph);
+      const la = gapDir + Math.PI;
+      label(nd.x + r * 1.55 * Math.cos(la), nd.y + r * 1.55 * Math.sin(la));
+    }
+  }
+
+  // Node letters, so loads and moments can be discussed by name
+  function drawNodeLabels(ctx, parent) {
+    const { model, size } = ctx;
+    const names = Object.keys(ctx.st.nodes);
+    const cx = names.reduce((a, n) => a + ctx.st.nodes[n][0], 0) / names.length;
+    const cy = names.reduce((a, n) => a + ctx.st.nodes[n][1], 0) / names.length;
+    names.forEach((name) => {
+      const nd = model.nodes[model.nameToNode[name]];
+      const avg = attachedDirs(model, name).reduce((a, u) => [a[0] + u[0], a[1] + u[1]], [0, 0]);
+      const hasDir = Math.hypot(...avg) > 0.3;
+      let away = hasDir ? unit([-avg[0], -avg[1]]) : [0, -1];
+      let dist = size * 0.045;
+      const sup = (ctx.st.supports || {})[name];
+      if (sup) {
+        // Keep clear of the support symbol: fixed walls sit opposite the members, pins and rollers below
+        const blocked = sup === 'fixed' || sup === 'rollerH' ? away : [0, -1];
+        if (away[0] * blocked[0] + away[1] * blocked[1] > 0.5) {
+          if (hasDir) {
+            const out = [nd.x - cx, nd.y - cy];
+            const p1 = unit([-avg[1], avg[0]]);
+            const dot = p1[0] * out[0] + p1[1] * out[1];
+            away = dot < -1e-9 || (Math.abs(dot) < 1e-9 && p1[1] < 0) ? [-p1[0], -p1[1]] : p1;
+            dist = size * (sup === 'fixed' ? 0.08 : 0.05);
+          } else {
+            away = [0, -1];
+            dist = size * 0.12;
+          }
+        }
+        if ((sup === 'pin' || sup === 'roller') && Math.abs(away[1]) < 0.5) away = unit([away[0], away[1] + 0.4]);
+      }
+      const t = svgEl('text', {
+        class: 'node-label',
+        x: f3(nd.x + away[0] * dist),
+        y: f3(-(nd.y + away[1] * dist)),
+        'font-size': f3(size * 0.03),
+        'text-anchor': 'middle',
+        'dominant-baseline': 'central',
+      }, parent);
+      t.textContent = name;
+    });
+  }
+
+  function renderStatic() {
+    const ctx = state.ctx;
+    drawing.replaceChildren();
+    drawing.setAttribute('viewBox', ctx.viewBox.map(f3).join(' '));
+    layers.diagram = svgEl('g', { class: 'diagram' }, drawing);
+    layers.hatchPos = svgEl('path', { class: 'hatch pos' }, layers.diagram);
+    layers.hatchNeg = svgEl('path', { class: 'hatch neg' }, layers.diagram);
+    layers.outline = svgEl('path', { class: 'outline' }, layers.diagram);
+    const gMembers = svgEl('g', {}, drawing);
+    const gSupports = svgEl('g', {}, drawing);
+    drawFrame(ctx.model, ctx.st, ctx.size, gMembers, gSupports);
+    drawNodeLabels(ctx, svgEl('g', { 'aria-hidden': 'true' }, drawing));
+    layers.defl = svgEl('path', { class: 'defl' }, drawing);
+    layers.hinges = (ctx.st.hinges || []).map((name) => {
+      const c = svgEl('circle', { class: 'hinge', r: f3(ctx.size * 0.014) }, drawing);
+      return { c, node: ctx.model.nameToNode[name] };
+    });
+    layers.loads = svgEl('g', { class: 'loads' }, drawing);
+    // Distributed loads underneath, point loads on top, so every arrow stays clickable
+    const rank = { udl: 0, moment: 1, point: 2 };
+    layers.loadEls = [];
+    ctx.loads
+      .map((ld, li) => ({ ld, li }))
+      .sort((a, b) => rank[a.ld.type] - rank[b.ld.type] || a.li - b.li)
+      .forEach(({ ld, li }) => { layers.loadEls[li] = drawLoad(ctx, ld, li, layers.loads); });
+    layers.tether = svgEl('line', { class: 'tether' }, drawing);
+    layers.grab = svgEl('circle', { class: 'grab', r: f3(ctx.size * 0.016) }, drawing);
+    layers.readout = svgEl('text', {
+      class: 'readout',
+      'font-size': f3(ctx.size * 0.03),
+      'stroke-width': f3(ctx.size * 0.012),
+      'text-anchor': 'middle',
+      'dominant-baseline': 'central',
+      'aria-hidden': 'true',
+    }, drawing);
+    layers.readout.style.display = 'none';
+  }
+
+  /* ---------- moving point loads ---------- */
+
+  function pxPerUnit() {
+    const ctm = drawing.getScreenCTM();
+    return ctm ? Math.hypot(ctm.a, ctm.b) : 1;
+  }
+
+  // Nearest point on any member, snapping to ends, quarter points and midspan
+  function projectOnMembers(ctx, p) {
+    const { model } = ctx;
+    let best = null;
+    model.members.forEach((m, mi) => {
+      const A = model.nodes[m.ia];
+      const B = model.nodes[m.ib];
+      const dx = B.x - A.x;
+      const dy = B.y - A.y;
+      const L2 = dx * dx + dy * dy;
+      const t = Math.max(0, Math.min(1, ((p[0] - A.x) * dx + (p[1] - A.y) * dy) / L2));
+      const d = Math.hypot(A.x + dx * t - p[0], A.y + dy * t - p[1]);
+      if (!best || d < best.d - 1e-9) best = { member: mi, t, d, L: Math.sqrt(L2) };
+    });
+    const tol = 9 / pxPerUnit();
+    for (const s of [0, 0.25, 0.5, 0.75, 1]) {
+      if (Math.abs(best.t - s) * best.L < tol) {
+        best.t = s;
+        break;
+      }
+    }
+    return { member: best.member, t: best.t };
+  }
+
+  function placeLoad(li, pos) {
+    const ctx = state.ctx;
+    state.frozen = null;
+    ctx.pos[li] = pos;
+    ctx.unitResults[li] = solveLoad(ctx, li);
+    buildGlyph(ctx, li, layers.loadEls[li]);
+    state.lastMoved = li;
+  }
+
+  function showReadout(li, text) {
+    // Sits beside the arrow's letter, clear of the structure and the diagrams
+    const ctx = state.ctx;
+    const { d, lab, fs } = pointGeom(ctx, li);
+    let perp = [-d[1], d[0]];
+    if (perp[0] < -1e-9 || (Math.abs(perp[0]) < 1e-9 && perp[1] < 0)) perp = [-perp[0], -perp[1]];
+    const sideways = Math.abs(perp[0]) > 0.5;
+    layers.readout.setAttribute('x', f3(lab[0] + perp[0] * fs * (sideways ? 0.9 : 1.1)));
+    layers.readout.setAttribute('y', f3(-(lab[1] + perp[1] * fs * (sideways ? 0.9 : 1.1))));
+    layers.readout.setAttribute('text-anchor', sideways ? 'start' : 'middle');
+    layers.readout.textContent = text;
+    layers.readout.style.display = '';
+  }
+
+  /* Dragging along the member moves a point load; dragging along its line of
+   * action changes its size. The first few pixels of movement decide which. */
+  function chooseMode(pr, p) {
+    const ctx = state.ctx;
+    const m = ctx.model.members[ctx.pos[pr.li].member];
+    const A = ctx.model.nodes[m.ia];
+    const B = ctx.model.nodes[m.ib];
+    const t = unit([B.x - A.x, B.y - A.y]);
+    const d = unit(ctx.loads[pr.li].dir);
+    if (Math.abs(t[0] * d[0] + t[1] * d[1]) > 0.9) return 'move'; // load acts along the member
+    const dx = p[0] - pr.down[0];
+    const dy = p[1] - pr.down[1];
+    return Math.abs(dx * d[0] + dy * d[1]) > Math.abs(dx * t[0] + dy * t[1]) ? 'resize' : 'move';
+  }
+
+  function resizeLoad(li, p) {
+    const ctx = state.ctx;
+    const pr = state.press;
+    const gm = pointGeom(ctx, li);
+    if (pr.mag0 === undefined) {
+      pr.mag0 = ctx.mag[li];
+      pr.sense = gm.pull ? 1 : -1; // which way the free end of the arrow points
+      pr.d0 = gm.d0;
+      // Hold the current scale so a bigger load draws a bigger diagram
+      if (!state.frozen && state.target && state.target.scales) state.frozen = state.target.scales;
+    }
+    // The free end of the arrow follows the cursor along the line of action
+    const along = (p[0] - pr.down[0]) * pr.d0[0] + (p[1] - pr.down[1]) * pr.d0[1];
+    let m = pr.mag0 + (pr.sense * along) / (ctx.size * ARROW);
+    m = Math.max(-MAG_MAX, Math.min(MAG_MAX, Math.round(m * 20) / 20));
+    setMagnitude(li, m);
+    showReadout(li, magnitudeText(ctx, li));
+  }
+
+  function setMagnitude(li, m) {
+    const ctx = state.ctx;
+    ctx.mag[li] = Math.abs(m) < 1e-9 ? 0 : m;
+    ctx.unitResults[li] = solveLoad(ctx, li);
+    buildGlyph(ctx, li, layers.loadEls[li]);
+    state.lastMoved = li;
+    state.anim = null;
+    state.target = loadDisplay(ctx);
+    state.shown = state.target;
+    draw();
+  }
+
+  function moveLoad(li, p) {
+    const ctx = state.ctx;
+    const pr = state.press;
+    if (!pr.offset) {
+      // Keep the arrow where it was grabbed relative to the cursor
+      const { pt } = pointAt(ctx, li);
+      pr.offset = [pr.down[0] - pt[0], pr.down[1] - pt[1]];
+    }
+    placeLoad(li, projectOnMembers(ctx, [p[0] - pr.offset[0], p[1] - pr.offset[1]]));
+    showReadout(li, positionText(ctx, li));
+    state.anim = null;
+    state.target = loadDisplay(ctx);
+    state.shown = state.target;
+    draw();
+  }
+
+  function nudgeLoad(li, dt) {
+    const ctx = state.ctx;
+    const p = ctx.pos[li];
+    placeLoad(li, { member: p.member, t: Math.max(0, Math.min(1, Math.round((p.t + dt) * 40) / 40)) });
+    state.active.add(li);
+    refreshLoads();
+  }
+
+  /* ---------- dynamic drawing ---------- */
+
+  function nodeDisplacement(nodeIndex) {
+    // Average the displayed displacement of sample points sitting on this mesh node
+    const ctx = state.ctx;
+    const sh = state.shown;
+    const nd = ctx.model.nodes[nodeIndex];
+    for (let i = 0; i < sh.x.length; i++) {
+      if (!sh.slot[i] && Math.abs(sh.x[i] - nd.x) < 1e-9 && Math.abs(sh.y[i] - nd.y) < 1e-9) {
+        return [sh.defl[2 * i], sh.defl[2 * i + 1]];
+      }
+    }
+    return [0, 0];
+  }
+
+  function draw() {
+    const ctx = state.ctx;
+    const sh = state.shown;
+    const b = ctx.base;
+    const sx = sh.x;
+    const sy = sh.y;
+    const q = state.diagram;
+
+    // Diagram with ordinate hatching
+    let pos = '';
+    let neg = '';
+    let outline = '';
+    if (q !== 'none' && !sh.zero[q]) {
+      const ord = sh.ord[q];
+      const dh = ctx.size * 0.0125;
+      b.ranges.forEach(([s, e]) => {
+        outline += `M${P(sx[s], sy[s])}`;
+        for (let i = s; i < e; i++) outline += `L${P(sx[i] + b.nx[i] * ord[i], sy[i] + b.ny[i] * ord[i])}`;
+        outline += `L${P(sx[e - 1], sy[e - 1])}`;
+        let acc = 0;
+        let next = dh / 2;
+        for (let i = s; i < e - 1; i++) {
+          const L = Math.hypot(sx[i + 1] - sx[i], sy[i + 1] - sy[i]);
+          while (next <= acc + L) {
+            const u = L > 0 ? (next - acc) / L : 0;
+            const x = sx[i] + (sx[i + 1] - sx[i]) * u;
+            const y = sy[i] + (sy[i + 1] - sy[i]) * u;
+            const o = ord[i] + (ord[i + 1] - ord[i]) * u;
+            if (Math.abs(o) > ctx.size * 0.002) {
+              const seg = `M${P(x, y)}L${P(x + b.nx[i] * o, y + b.ny[i] * o)}`;
+              if (q === 'M' || o > 0) pos += seg;
+              else neg += seg;
+            }
+            next += dh;
+          }
+          acc += L;
+        }
+      });
+    }
+    layers.hatchPos.setAttribute('d', pos);
+    layers.hatchNeg.setAttribute('d', neg);
+    layers.outline.setAttribute('d', outline);
+    layers.outline.setAttribute('class', q === 'M' ? 'outline' : 'outline mixed');
+
+    // Deflected shape
+    const showDefl = (state.showDeflected || state.drag) && !sh.empty;
+    let d = '';
+    if (showDefl) {
+      b.ranges.forEach(([s, e]) => {
+        for (let i = s; i < e; i++) d += `${i === s ? 'M' : 'L'}${P(sx[i] + sh.defl[2 * i], sy[i] + sh.defl[2 * i + 1])}`;
+      });
+    }
+    layers.defl.setAttribute('d', d);
+
+    // Hinges follow the deflected shape
+    layers.hinges.forEach(({ c, node }) => {
+      const nd = ctx.model.nodes[node];
+      const u = showDefl ? nodeDisplacement(node) : [0, 0];
+      c.setAttribute('cx', f3(nd.x + u[0]));
+      c.setAttribute('cy', f3(-(nd.y + u[1])));
+    });
+
+    // Drag handle
+    const drag = state.drag;
+    layers.grab.style.display = drag ? '' : 'none';
+    layers.tether.style.display = drag ? '' : 'none';
+    if (drag) {
+      const u = nodeDisplacement(drag.node);
+      const p = [drag.p0[0] + u[0], drag.p0[1] + u[1]];
+      layers.tether.setAttribute('x1', f3(p[0]));
+      layers.tether.setAttribute('y1', f3(-p[1]));
+      layers.tether.setAttribute('x2', f3(drag.cursor[0]));
+      layers.tether.setAttribute('y2', f3(-drag.cursor[1]));
+      layers.grab.setAttribute('cx', f3(drag.cursor[0]));
+      layers.grab.setAttribute('cy', f3(-drag.cursor[1]));
+    }
+    layers.loads.classList.toggle('muted', !!drag);
+  }
+
+  /* ---------- status, legend, title block ---------- */
+
+  function updateStatus() {
+    const ctx = state.ctx;
+    const status = $('status');
+    status.classList.remove('error');
+    if (!ctx.model.stable) {
+      status.textContent = 'This structure is a mechanism, so it can’t carry load. Check its supports and hinges.';
+      status.classList.add('error');
+      return;
+    }
+    if (state.drag) {
+      status.textContent = 'Release to let the structure spring back.';
+      return;
+    }
+    if (state.press && state.press.moved) {
+      const name = ctx.loads[state.press.li].label || 'the load';
+      status.textContent = state.press.mode === 'resize' ? `Release to set the size of ${name}.` : `Release to place ${name}.`;
+      return;
+    }
+    const labels = [...state.active].sort((a, b) => a - b).map((i) => ctx.loads[i].label || `load ${i + 1}`);
+    if (!labels.length) {
+      status.textContent = 'No loads applied. Tap a grey arrow to apply it, or drag the structure to push it.';
+      return;
+    }
+    let text = `Applied: ${listFormat.format(labels)}.`;
+    const lm = state.lastMoved;
+    if (lm !== null && state.active.has(lm)) {
+      text += ` ${magnitudeText(ctx, lm)}, ${positionText(ctx, lm)}.`;
+    }
+    const q = state.diagram;
+    if (q !== 'none' && state.target && state.target.zero[q]) {
+      text += ` ${QUANTITY[q].name} is zero everywhere for ${labels.length > 1 ? 'these loads' : 'this load'}.`;
+    }
+    status.textContent = text;
+  }
+
+  function updateLegend() {
+    const items = [];
+    const sw = (cls) => `<svg class="swatch" viewBox="0 0 28 14" aria-hidden="true">${cls}</svg>`;
+    const hatch = (color) => sw(`<path d="M2 12H26" stroke="currentColor" stroke-width="1.5"/><path d="M5 12V4M9 12V3M13 12V2.5M17 12V3M21 12V4M25 12V6" stroke="var(--${color})" stroke-width="1"/><path d="M5 4L9 3L13 2.5L17 3L21 4L25 6" fill="none" stroke="var(--${color})" stroke-width="1.5"/>`);
+    if (state.showDeflected) items.push(`${sw('<path d="M2 4C8 4 10 11 14 11S20 4 26 4" fill="none" stroke="var(--red)" stroke-width="2.5" stroke-linecap="round"/>')}Deflected shape, exaggerated`);
+    if (state.diagram === 'M') items.push(`${hatch('blue')}Bending moment, drawn on the tension side`);
+    if (state.diagram === 'V') items.push(`${hatch('blue')}Positive shear`, `${hatch('amber')}Negative shear`);
+    if (state.diagram === 'N') items.push(`${hatch('blue')}Tension`, `${hatch('amber')}Compression`);
+    $('legend').innerHTML = items.map((t) => `<span>${t}</span>`).join('');
+  }
+
+  function updateTitleBlock() {
+    const st = state.ctx.st;
+    $('sheet-name').textContent = st.name;
+    $('sheet-prompt').textContent = st.prompt || '';
+    $('sheet-prompt').hidden = !st.prompt;
+    $('sheet-number').textContent = `Sheet ${state.index + 1} of ${STRUCTURES.length}`;
+    $('prev').disabled = state.index === 0;
+    $('next').disabled = state.index === STRUCTURES.length - 1;
+    document.querySelectorAll('#sheets button').forEach((btn, i) => {
+      if (i === state.index) btn.setAttribute('aria-current', 'true');
+      else btn.removeAttribute('aria-current');
+    });
+  }
+
+  /* ---------- actions ---------- */
+
+  function refreshLoads(instant) {
+    layers.loadEls.forEach((g, i) => {
+      const on = state.active.has(i);
+      g.classList.toggle('on', on);
+      g.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    if (instant) {
+      state.anim = null;
+      state.target = loadDisplay(state.ctx);
+      state.shown = state.target;
+      draw();
+    } else {
+      animateTo(loadDisplay(state.ctx), 'ease');
+    }
+    updateStatus();
+  }
+
+  function toggleLoad(i) {
+    if (state.drag) return;
+    state.frozen = null;
+    if (state.active.has(i)) state.active.delete(i);
+    else state.active.add(i);
+    refreshLoads();
+  }
+
+  function resetLoads() {
+    const ctx = state.ctx;
+    state.active.clear();
+    state.lastMoved = null;
+    state.frozen = null;
+    ctx.loads.forEach((ld, li) => {
+      if (ld.type !== 'point') return;
+      ctx.pos[li] = defaultPos(ctx.model, ld);
+      ctx.mag[li] = 1;
+      ctx.unitResults[li] = solveLoad(ctx, li);
+      buildGlyph(ctx, li, layers.loadEls[li]);
+    });
+    refreshLoads();
+  }
+
+  function selectStructure(i) {
+    state.index = Math.max(0, Math.min(STRUCTURES.length - 1, i));
+    state.active.clear();
+    state.lastMoved = null;
+    state.frozen = null;
+    state.press = null;
+    state.drag = null;
+    state.anim = null;
+    state.ctx = prepare(STRUCTURES[state.index]);
+    renderStatic();
+    state.shown = blank(state.ctx);
+    state.target = state.shown;
+    refreshLoads();
+    draw();
+    updateTitleBlock();
+    try {
+      history.replaceState(null, '', `#${STRUCTURES[state.index].id}`);
+    } catch (e) {
+      /* some file viewers block history changes */
+    }
+  }
+
+  /* ---------- dragging ---------- */
+
+  function toWorld(ev) {
+    const pt = drawing.createSVGPoint();
+    pt.x = ev.clientX;
+    pt.y = ev.clientY;
+    const p = pt.matrixTransform(drawing.getScreenCTM().inverse());
+    return [p.x, -p.y];
+  }
+
+  function pick(p) {
+    const ctx = state.ctx;
+    const b = ctx.base;
+    const sh = state.shown;
+    const ctm = drawing.getScreenCTM();
+    const pxPerUnit = ctm ? Math.hypot(ctm.a, ctm.b) : 1;
+    const limit = 26 / pxPerUnit;
+    const useDefl = state.showDeflected && !sh.empty;
+    let best = -1;
+    let bestD = Infinity;
+    const sx = sh.x;
+    const sy = sh.y;
+    for (let i = 0; i < b.n; i++) {
+      if (sh.slot[i]) continue;
+      // Either the original line or the deflected line can be grabbed
+      let dd = Math.hypot(sx[i] - p[0], sy[i] - p[1]);
+      if (useDefl) dd = Math.min(dd, Math.hypot(sx[i] + sh.defl[2 * i] - p[0], sy[i] + sh.defl[2 * i + 1] - p[1]));
+      if (dd < bestD) {
+        bestD = dd;
+        best = i;
+      }
+    }
+    if (best < 0 || bestD > limit) return null;
+    const e = ctx.model.elements[b.e[best]];
+    return sh.xi[best] < 0.5 ? [e.i, e.j] : [e.j, e.i];
+  }
+
+  function startDrag(ev) {
+    const ctx = state.ctx;
+    if (!ctx.model.stable) return;
+    if (ev.pointerType === 'mouse' && ev.button !== 0) return;
+    const p = toWorld(ev);
+    const candidates = pick(p);
+    if (!candidates) return;
+    for (const node of candidates) {
+      const flex = S.nodeFlexibility(ctx.model, node);
+      const [[a, b1], [b2, c]] = flex.C;
+      const b = (b1 + b2) / 2;
+      const lam = (a + c) / 2 + Math.sqrt(((a - c) / 2) ** 2 + b * b);
+      if (lam > ctx.lamMin) {
+        ev.preventDefault();
+        drawing.setPointerCapture(ev.pointerId);
+        const nd = ctx.model.nodes[node];
+        state.anim = null;
+        state.drag = { node, p0: [nd.x, nd.y], flex, lam, cursor: p, pointerId: ev.pointerId };
+        drawing.classList.add('dragging');
+        moveDrag(p);
+        updateStatus();
+        return;
+      }
+    }
+  }
+
+  function moveDrag(p) {
+    const ctx = state.ctx;
+    const dr = state.drag;
+    let ox = p[0] - dr.p0[0];
+    let oy = p[1] - dr.p0[1];
+    const lim = ctx.size * 0.3;
+    const len = Math.hypot(ox, oy);
+    if (len > lim) {
+      ox *= lim / len;
+      oy *= lim / len;
+    }
+    dr.cursor = [dr.p0[0] + ox, dr.p0[1] + oy];
+    const r = S.combine(dr.flex.rx, ox / dr.lam, dr.flex.ry, oy / dr.lam);
+    state.shown = displayOf(ctx, r, 'drag');
+    draw();
+  }
+
+  function endDrag() {
+    if (!state.drag) return;
+    state.drag = null;
+    drawing.classList.remove('dragging');
+    animateTo(loadDisplay(state.ctx), 'spring');
+    updateStatus();
+    draw();
+  }
+
+  function endPress(ev, completed) {
+    const pr = state.press;
+    if (!pr || ev.pointerId !== pr.pointerId) return false;
+    state.press = null;
+    state.lastPress = performance.now();
+    drawing.classList.remove('moving');
+    layers.readout.style.display = 'none';
+    if (pr.moved) updateStatus();
+    else if (completed) toggleLoad(pr.li);
+    return true;
+  }
+
+  drawing.addEventListener('pointerdown', startDrag);
+  drawing.addEventListener('pointermove', (ev) => {
+    const pr = state.press;
+    if (pr && ev.pointerId === pr.pointerId) {
+      const movable = state.ctx.loads[pr.li].type === 'point';
+      if (!pr.moved && movable && Math.hypot(ev.clientX - pr.x, ev.clientY - pr.y) > 6) {
+        pr.moved = true;
+        pr.mode = chooseMode(pr, toWorld(ev));
+        drawing.classList.add('moving');
+        if (!state.active.has(pr.li)) {
+          state.active.add(pr.li);
+          layers.loadEls[pr.li].classList.add('on');
+          layers.loadEls[pr.li].setAttribute('aria-pressed', 'true');
+        }
+        state.lastMoved = pr.li;
+        updateStatus();
+      }
+      if (pr.moved) {
+        if (pr.mode === 'resize') resizeLoad(pr.li, toWorld(ev));
+        else moveLoad(pr.li, toWorld(ev));
+      }
+    } else if (state.drag && ev.pointerId === state.drag.pointerId) {
+      moveDrag(toWorld(ev));
+    } else if (!state.drag && ev.pointerType === 'mouse') {
+      drawing.classList.toggle('can-grab', !!pick(toWorld(ev)));
+    }
+  });
+  drawing.addEventListener('pointerup', (ev) => {
+    if (!endPress(ev, true)) endDrag();
+  });
+  drawing.addEventListener('pointercancel', (ev) => {
+    if (!endPress(ev, false)) endDrag();
+  });
+  drawing.addEventListener('lostpointercapture', (ev) => {
+    if (!endPress(ev, false)) endDrag();
+  });
+
+  /* ---------- controls ---------- */
+
+  function buildPicker() {
+    const list = $('sheets');
+    STRUCTURES.forEach((st, i) => {
+      const li = document.createElement('li');
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      const model = S.buildModel(st);
+      const b = model.bounds;
+      const m = model.size * 0.16;
+      const thumb = svgEl('svg', {
+        class: 'thumb',
+        viewBox: [b.minX - m, -(b.maxY + m), b.maxX - b.minX + 2 * m, b.maxY - b.minY + 2 * m].map(f3).join(' '),
+        'aria-hidden': 'true',
+        preserveAspectRatio: 'xMidYMid meet',
+      });
+      drawFrame(model, st, model.size, svgEl('g', {}, thumb), svgEl('g', {}, thumb));
+      (st.hinges || []).forEach((name) => {
+        const nd = model.nodes[model.nameToNode[name]];
+        svgEl('circle', { class: 'hinge', cx: f3(nd.x), cy: f3(-nd.y), r: f3(model.size * 0.02) }, thumb);
+      });
+      const label = document.createElement('span');
+      label.textContent = st.name;
+      btn.append(thumb, label);
+      btn.addEventListener('click', () => selectStructure(i));
+      li.appendChild(btn);
+      list.appendChild(li);
+    });
+  }
+
+  document.querySelectorAll('input[name="diagram"]').forEach((input) => {
+    input.addEventListener('change', () => {
+      state.diagram = input.value;
+      draw();
+      updateLegend();
+      updateStatus();
+    });
+  });
+  $('show-deflected').addEventListener('change', (ev) => {
+    state.showDeflected = ev.target.checked;
+    draw();
+    updateLegend();
+  });
+  $('apply-all').addEventListener('click', () => {
+    state.frozen = null;
+    state.ctx.loads.forEach((_, i) => state.active.add(i));
+    refreshLoads();
+  });
+  $('clear').addEventListener('click', resetLoads);
+  $('prev').addEventListener('click', () => selectStructure(state.index - 1));
+  $('next').addEventListener('click', () => selectStructure(state.index + 1));
+  window.addEventListener('hashchange', () => {
+    const i = STRUCTURES.findIndex((st) => `#${st.id}` === location.hash);
+    if (i >= 0 && i !== state.index) selectStructure(i);
+  });
+
+  buildPicker();
+  updateLegend();
+  const start = STRUCTURES.findIndex((st) => `#${st.id}` === location.hash);
+  selectStructure(start >= 0 ? start : 0);
+})();
+
+</script>
+</body>
+</html>

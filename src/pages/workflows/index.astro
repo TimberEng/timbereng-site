@@ -1,9 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import MicroLabel from '../../components/MicroLabel.astro';
-import IndexRow from '../../components/IndexRow.astro';
-import FlowDiagram from '../../components/FlowDiagram.astro';
-import sampleSvg from '../../../diagrams/_sample/diagram.svg?raw';
 ---
 
 <BaseLayout
@@ -15,45 +12,15 @@ import sampleSvg from '../../../diagrams/_sample/diagram.svg?raw';
     <div class="block__body">
       <h1>Workflows</h1>
       <p class="lead">
-        [ One paragraph on the operational problems these solve. Phase 2. ]
+        The laboratory runs on Excel, Power Automate and Microsoft 365. These
+        case studies cover what each flow was built to fix, how the data
+        moves, and what measurably changed.
       </p>
-    </div>
-  </section>
-
-  <section class="block">
-    <MicroLabel text="Motion test" />
-    <div class="block__body">
-      <h2>Flow diagram harness</h2>
       <p>
-        Scaffold check for <code>&lt;FlowDiagram&gt;</code>. Three dots fire
-        in sequence along the connectors on a five second cycle. With
-        <code>prefers-reduced-motion</code> set to reduce, the dots are gone
-        and the diagram stays legible. Replaced by real diagrams in Phase 2.
+        Equipment booking, oven and chamber monitoring, induction records and
+        Teams notifications. Written up in full shortly &mdash; the diagrams
+        are being drawn.
       </p>
-      <FlowDiagram
-        svg={sampleSvg}
-        paths={['c-1', 'c-2', 'c-3']}
-        alt="Four boxes connected left to right: source, store, rule, notify."
-        caption="Sample / connector motion harness"
-      />
-    </div>
-  </section>
-
-  <section class="block">
-    <MicroLabel text="Index" />
-    <div class="block__body">
-      <ol class="index-list" role="list">
-        <IndexRow index={1} title="[ Workflow 01 — placeholder ]" href="/workflows/"
-          description="One line on the problem it solves." meta="Power Automate" />
-        <IndexRow index={2} title="[ Workflow 02 — placeholder ]" href="/workflows/"
-          description="One line on the problem it solves." meta="Power Query" />
-        <IndexRow index={3} title="[ Workflow 03 — placeholder ]" href="/workflows/"
-          description="One line on the problem it solves." meta="Forms · Teams" />
-      </ol>
     </div>
   </section>
 </BaseLayout>
-
-<style>
-  .index-list { list-style: none; padding: 0; margin: 0; }
-</style>

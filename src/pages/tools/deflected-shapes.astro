@@ -1,0 +1,154 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import MicroLabel from '../../components/MicroLabel.astro';
+import FlowDiagram from '../../components/FlowDiagram.astro';
+import diagram from '../../../diagrams/deflected-shapes/diagram.svg?raw';
+
+const DEMO = '/demos/deflected-shapes/index.html';
+---
+
+<BaseLayout
+  title="Deflected shapes"
+  description="An interactive tool for second-year structural analysis — eleven beams and frames deformed by dragging, with bending moment, shear and axial diagrams switching live."
+>
+  <section class="block">
+    <MicroLabel text="Tool / T-01" />
+    <div class="block__body">
+      <h1>Deflected shapes</h1>
+      <p class="lead">
+        Eleven standard beams and frames you can push out of shape with the
+        pointer, with the bending moment, shear and axial diagrams redrawing
+        as you do it.
+      </p>
+      <p><a class="demo" href={DEMO}>Open the live demo &rarr;</a></p>
+    </div>
+  </section>
+
+  <section class="block">
+    <MicroLabel text="The problem" />
+    <div class="block__body">
+      <p>
+        A student can compute a bending moment and still not picture one. The
+        connection that does not survive a static textbook figure is the one
+        between the load, the shape the member takes, and where the moment
+        peaks &mdash; and that connection is the whole subject.
+      </p>
+      <p>
+        In the laboratory you can load a single beam and watch it bend. You
+        cannot do that for eleven support conditions inside a tutorial, and a
+        chalkboard sketch is already the answer rather than the thing that
+        produces it.
+      </p>
+    </div>
+  </section>
+
+  <section class="block">
+    <MicroLabel text="What I built" />
+    <div class="block__body">
+      <p>
+        One page holding eleven structures: simply supported, cantilever,
+        propped cantilever, fixed-ended, overhanging and two-span continuous
+        beams, then fixed-base, pinned-base, three-hinged, pitched and
+        L-shaped frames.
+      </p>
+      <p>
+        Every load arrow on the drawing is a button. Drag a point load along
+        the member to move it, or along its own line to change its magnitude.
+        Drag the structure itself and it deforms under your hand. The moment,
+        shear and axial diagrams switch live, and the deflected shape can be
+        laid over any of them.
+      </p>
+    </div>
+  </section>
+
+  <section class="block">
+    <MicroLabel text="How it works" />
+    <div class="block__body">
+      <FlowDiagram
+        svg={diagram}
+        paths={['c-1', 'c-2', 'c-3', 'c-loop']}
+        alt="Four stages left to right — structure, loads, solve, draw — with a return path running from draw back to loads."
+        caption="Deflected shapes — solve path"
+      />
+
+      <h3>It solves; it does not look up</h3>
+      <p>
+        Each member contributes a stiffness matrix, those are assembled into a
+        global matrix, and the system is factorised and solved for the nodal
+        displacements; element end forces follow from them. No shape and no
+        diagram is stored in advance.
+      </p>
+      <p>
+        That is the reason the drawing can be dragged. The structure is
+        re-solved on every frame, so the deflected shape and the moment, shear
+        and axial diagrams cannot drift out of step with the loads &mdash; and
+        adding a structure means describing its geometry and supports, not
+        drawing its answer.
+      </p>
+
+      <h3>One file, no dependencies</h3>
+      <p>
+        The whole tool is a single HTML file with its own CSS and JavaScript.
+        It can be emailed, dropped into a course page, or opened from a USB
+        stick with no network. Students install nothing, and there is no
+        server to keep running after the trimester ends.
+      </p>
+
+      <h3>SVG rather than canvas</h3>
+      <p>
+        The drawing stays sharp at any zoom, and every arrow is a real element
+        in the page, so it can carry a label, take keyboard focus and be
+        reached by a screen reader. On canvas each of those would have to be
+        rebuilt by hand.
+      </p>
+    </div>
+  </section>
+
+  <section class="block">
+    <MicroLabel text="Built with" />
+    <div class="block__body">
+      <ul class="spec" role="list">
+        <li><span class="spec__k">Solver</span><span class="spec__v">Direct stiffness method, Cholesky factorisation, written from scratch</span></li>
+        <li><span class="spec__k">Drawing</span><span class="spec__v">Inline SVG, generated per structure</span></li>
+        <li><span class="spec__k">Code</span><span class="spec__v">Hand-written HTML, CSS and JavaScript &mdash; no framework, no build step</span></li>
+        <li><span class="spec__k">Delivery</span><span class="spec__v">One self-contained file, around 80 KB, runs offline</span></li>
+      </ul>
+      <p><a class="demo" href={DEMO}>Open the live demo &rarr;</a></p>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .demo {
+    display: inline-block;
+    padding: var(--sp-3) var(--sp-6);
+    border: var(--rule) solid var(--accent);
+    color: var(--accent);
+    font-weight: var(--fw-medium);
+    text-decoration: none;
+  }
+  .demo:hover { background: var(--accent); color: var(--paper); }
+
+  .spec { list-style: none; padding: 0; margin: 0; }
+  .spec li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--sp-1);
+    padding-block: var(--sp-3);
+    border-top: var(--rule) solid var(--hairline);
+    max-width: var(--measure);
+  }
+  .spec li:last-child { border-bottom: var(--rule) solid var(--hairline); }
+  .spec__k {
+    font-family: var(--font-mono);
+    font-size: var(--fs-micro);
+    text-transform: uppercase;
+    letter-spacing: var(--tr-micro);
+    line-height: 1.4;
+    color: var(--ink-faint);
+  }
+  .spec__v { font-size: var(--fs-body); color: var(--ink); line-height: var(--lh-snug); }
+  @media (min-width: 40rem) {
+    .spec li { grid-template-columns: 11rem minmax(0, 1fr); gap: var(--sp-4); align-items: baseline; }
+  }
+</style>

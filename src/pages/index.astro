@@ -11,11 +11,14 @@ import IndexRow from '../components/IndexRow.astro';
   <section class="block">
     <MicroLabel text="Sheet 00 / 04" />
     <div class="block__body">
-      <h1 class="display">[ Positioning line — placeholder ]</h1>
+      <h1 class="display">I build the tools the work needs.</h1>
       <p class="lead">
-        [ Standfirst — two lines on what this site is and who it is for.
-        Written in Phase 1. ]
+        PhD structural engineer, technical officer in a university structures
+        and materials testing laboratory in Brisbane. Interactive teaching
+        tools, instrument trainers and automated lab workflows &mdash; built
+        for problems I ran into myself.
       </p>
+      {/* Hero wireframe axonometric goes here — pending source drawing. */}
     </div>
   </section>
 
@@ -27,33 +30,24 @@ import IndexRow from '../components/IndexRow.astro';
           index={1}
           title="Tools"
           href="/tools/"
-          description="Interactive teaching tools and instrument trainers, running live in the browser."
+          description="Interactive structural analysis and lab instrument trainers, running live in the browser."
           meta="Demos"
         />
         <IndexRow
           index={2}
           title="Workflows"
           href="/workflows/"
-          description="Automation case studies — the problem, the data path, and what changed."
+          description="Automation case studies — the operational problem, the data path, and what changed."
           meta="Case studies"
         />
         <IndexRow
           index={3}
           title="CV"
           href="/cv/"
-          description="Background, publications and contact."
+          description="Research, teaching, laboratory and testing experience, and contact."
           meta="Profile"
         />
       </ol>
-    </div>
-  </section>
-
-  <section class="block">
-    <MicroLabel text="Status" />
-    <div class="block__body">
-      <p class="fine">
-        Scaffold build. Content lands in Phase 1.
-      </p>
     </div>
   </section>
 </BaseLayout>

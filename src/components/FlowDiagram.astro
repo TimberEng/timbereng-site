@@ -109,6 +109,15 @@ const markup =
     overflow: visible;
   }
 
+  /* A staged diagram cannot shrink to a phone and stay readable: the mono
+     micro-labels are 10px at 1:1 and turn to mush at a third of that. Below
+     its minimum legible width the diagram scrolls sideways instead of
+     scaling down. Screen only — in print it must lay out whole. */
+  @media screen {
+    .flow-diagram__canvas { overflow-x: auto; }
+    .flow-diagram__canvas svg { min-width: 34rem; }
+  }
+
   .flow-diagram__caption {
     margin-top: var(--sp-3);
     padding-top: var(--sp-2);

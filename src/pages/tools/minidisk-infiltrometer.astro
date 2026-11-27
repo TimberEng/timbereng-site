@@ -1,0 +1,169 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import MicroLabel from '../../components/MicroLabel.astro';
+import FlowDiagram from '../../components/FlowDiagram.astro';
+import diagram from '../../../diagrams/minidisk-infiltrometer/diagram.svg?raw';
+
+const DEMO = '/demos/minidisk-infiltrometer/index.html';
+---
+
+<BaseLayout
+  title="Mini Disk infiltrometer trainer"
+  description="A simulated tension infiltrometer — run the test, read the meniscus, fit the Zhang curve, and diagnose the faults that quietly ruin field data."
+>
+  <section class="block">
+    <MicroLabel text="Tool / T-02" />
+    <div class="block__body">
+      <h1>Mini Disk infiltrometer trainer</h1>
+      <p class="lead">
+        A tension infiltrometer you can run wrong as many times as you like.
+        Prepare it, take the readings, process the data, and work out from the
+        curve what went wrong.
+      </p>
+      <p><a class="demo" href={DEMO}>Open the live demo &rarr;</a></p>
+    </div>
+  </section>
+
+  <section class="block">
+    <MicroLabel text="The problem" />
+    <div class="block__body">
+      <p>
+        The instrument looks simple: fill two chambers, set a small suction,
+        write down a volume every thirty seconds. Nearly every step has a way
+        of going wrong that does not announce itself.
+      </p>
+      <p>
+        Turn it upright with the disk off and the reservoir empties onto your
+        boots &mdash; at least that one is obvious. Leave the suction control
+        tube tip above the chamber water and there is no suction control at
+        all, but the readings still look entirely plausible and the
+        conductivity that falls out is several times too high. The student
+        finds out back at the desk, if at all.
+      </p>
+      <p>
+        The usual path is to read the manual and then go and do it, which
+        gives one attempt per session on an instrument that can be damaged and
+        a site that cannot be measured twice.
+      </p>
+    </div>
+  </section>
+
+  <section class="block">
+    <MicroLabel text="What I built" />
+    <div class="block__body">
+      <p>
+        Four parts in one page: the theory from soil pores up to the
+        van Genuchten&ndash;Mualem model, a simulated instrument, a working
+        replica of the data-processing worksheet, and a troubleshooting guide.
+      </p>
+      <p>
+        The simulation is operated, not clicked through. Hold a button to fill
+        a chamber and watch the gauge; invert the instrument; pull the disk;
+        set the suction by moving the control tube until the immersion depth
+        reads the target; check for leaks; read a magnified meniscus against
+        an eye-level sight line; record at the interval you chose. Do it in
+        the wrong order and the water goes where water would go.
+      </p>
+      <p>
+        Eight faults can be injected deliberately, and a mystery mode picks
+        one at random, hands you a prepared instrument and asks you to name
+        the fault from the shape of the curve.
+      </p>
+    </div>
+  </section>
+
+  <section class="block">
+    <MicroLabel text="How it works" />
+    <div class="block__body">
+      <FlowDiagram
+        svg={diagram}
+        paths={['c-1', 'c-2', 'c-3', 'c-loop']}
+        alt="Four stages left to right — instrument, readings, fit, result — with a return path running from the result back to the instrument."
+        caption="Mini Disk trainer — data path"
+      />
+
+      <h3>The flow comes from the physics, not from a script</h3>
+      <p>
+        Infiltration is generated with Zhang&rsquo;s (1997) equation, using the
+        van Genuchten parameters of Carsel and Parrish (1988) for the chosen
+        texture class and a White&ndash;Sully sorptivity estimate. A test run
+        correctly therefore recovers the textbook conductivity for that soil,
+        and the data-processing tab genuinely re-derives it from the readings
+        the user typed, by the same least-squares fit the published worksheet
+        uses.
+      </p>
+
+      <h3>Faults are state, not canned output</h3>
+      <p>
+        Suction is computed from the actual immersion depth of the tube tip
+        below the chamber water surface. Raise the tube above the water and the
+        suction collapses on its own, the bubbles stop leaving the tip, and the
+        over-estimated conductivity follows from the model. Nothing anywhere
+        says &ldquo;if fault, multiply by three&rdquo;, which is why the
+        symptoms are diagnosable instead of memorable.
+      </p>
+
+      <h3>Reading the scale is part of the assessment</h3>
+      <p>
+        The reservoir scale is magnified with a drawn meniscus and an eye-level
+        sight line, and the value the user types is the value the fit uses. The
+        simulation knows the true reading and can show it alongside, so a
+        parallax error or a meniscus read from the wrong edge shows up as its
+        own distinct fault rather than disappearing into the result.
+      </p>
+    </div>
+  </section>
+
+  <section class="block">
+    <MicroLabel text="Built with" />
+    <div class="block__body">
+      <ul class="spec" role="list">
+        <li><span class="spec__k">Instrument</span><span class="spec__v">Hand-written SVG, animated against a simulation clock</span></li>
+        <li><span class="spec__k">Charts</span><span class="spec__v">Canvas, drawn directly &mdash; no plotting library</span></li>
+        <li><span class="spec__k">Model</span><span class="spec__v">Zhang (1997), van Genuchten&ndash;Mualem, Carsel &amp; Parrish (1988), Dohnal et al. (2010)</span></li>
+        <li><span class="spec__k">Delivery</span><span class="spec__v">One self-contained file, no libraries, no network</span></li>
+      </ul>
+      <p class="fine">
+        A training aid built from published literature. Not affiliated with,
+        or endorsed by, any instrument manufacturer. Procedures must be
+        checked against the current manual before field use.
+      </p>
+      <p><a class="demo" href={DEMO}>Open the live demo &rarr;</a></p>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .demo {
+    display: inline-block;
+    padding: var(--sp-3) var(--sp-6);
+    border: var(--rule) solid var(--accent);
+    color: var(--accent);
+    font-weight: var(--fw-medium);
+    text-decoration: none;
+  }
+  .demo:hover { background: var(--accent); color: var(--paper); }
+
+  .spec { list-style: none; padding: 0; margin: 0; }
+  .spec li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--sp-1);
+    padding-block: var(--sp-3);
+    border-top: var(--rule) solid var(--hairline);
+    max-width: var(--measure);
+  }
+  .spec li:last-child { border-bottom: var(--rule) solid var(--hairline); }
+  .spec__k {
+    font-family: var(--font-mono);
+    font-size: var(--fs-micro);
+    text-transform: uppercase;
+    letter-spacing: var(--tr-micro);
+    line-height: 1.4;
+    color: var(--ink-faint);
+  }
+  .spec__v { font-size: var(--fs-body); color: var(--ink); line-height: var(--lh-snug); }
+  @media (min-width: 40rem) {
+    .spec li { grid-template-columns: 11rem minmax(0, 1fr); gap: var(--sp-4); align-items: baseline; }
+  }
+</style>

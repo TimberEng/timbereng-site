@@ -13,8 +13,14 @@ import IndexRow from '../../components/IndexRow.astro';
     <div class="block__body">
       <h1>Tools</h1>
       <p class="lead">
-        [ One paragraph on why these exist — built for teaching and lab
-        operations, sanitised for publication. Phase 1. ]
+        Each of these started as a problem in a teaching laboratory &mdash; a
+        concept students could not picture, or a paper form that cost more
+        time than it saved.
+      </p>
+      <p>
+        They are single-file HTML, run entirely in the browser with no server
+        and no account, and are published here in sanitised form with every
+        real record replaced by dummy data.
       </p>
     </div>
   </section>
@@ -23,15 +29,24 @@ import IndexRow from '../../components/IndexRow.astro';
     <MicroLabel text="Index" />
     <div class="block__body">
       <ol class="index-list" role="list">
-        <IndexRow index={1} title="[ Tool 01 — placeholder ]" href="/tools/"
-          description="One line on what it does." meta="HTML · SVG" />
-        <IndexRow index={2} title="[ Tool 02 — placeholder ]" href="/tools/"
-          description="One line on what it does." meta="HTML · Canvas" />
-        <IndexRow index={3} title="[ Tool 03 — placeholder ]" href="/tools/"
-          description="One line on what it does." meta="HTML" />
+        <IndexRow
+          index={1}
+          title="Deflected shapes"
+          href="/tools/deflected-shapes/"
+          description="Eleven beams and frames deformed by dragging, with M, V and N diagrams switching live."
+          meta="HTML · SVG"
+        />
+        <IndexRow
+          index={2}
+          title="Mini Disk infiltrometer"
+          href="/tools/minidisk-infiltrometer/"
+          description="Tension infiltrometer trainer — run the test, read the meniscus, fit the curve, diagnose the faults."
+          meta="HTML · Canvas"
+        />
       </ol>
       <p class="fine">
-        Live demos are served from <code>/demos/&lt;slug&gt;/</code>.
+        Each demo is a single self-contained HTML file, served as-is and
+        opened full page. No server, no account, no tracking.
       </p>
     </div>
   </section>
