@@ -1,0 +1,113 @@
+---
+import '../styles/tokens.css';
+import '../styles/base.css';
+import '../styles/print.css';
+
+interface Props {
+  /** Page title, without the site suffix. */
+  title: string;
+  /** Meta description. One sentence, under ~155 characters. */
+  description: string;
+  /** Optional OG image path under /public. Omit until one exists. */
+  ogImage?: string;
+}
+
+const { title, description, ogImage } = Astro.props;
+
+const SITE = 'TimberEng';
+const OWNER = 'Chunhao (Alan) Lyu';
+const ROLE = 'Structural engineer · Technical officer';
+
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const fullTitle = `${title} · ${SITE}`;
+const here = Astro.url.pathname;
+
+const nav = [
+  { href: '/', label: 'Index' },
+  { href: '/tools/', label: 'Tools' },
+  { href: '/workflows/', label: 'Workflows' },
+  { href: '/cv/', label: 'CV' },
+];
+
+const isCurrent = (href: string) =>
+  href === '/' ? here === '/' : here.startsWith(href);
+---
+
+<!doctype html>
+<html lang="en-AU">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <meta name="generator" content={Astro.generator} />
+
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={SITE} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    {ogImage && <meta property="og:image" content={new URL(ogImage, Astro.site).href} />}
+    <meta name="twitter:card" content={ogImage ? 'summary_large_image' : 'summary'} />
+
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+
+    <link
+      rel="preload"
+      href="/fonts/ibm-plex-sans-latin-400-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/fonts/ibm-plex-mono-latin-400-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+  </head>
+
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+
+    <div class="sheet">
+      <header class="masthead bleed">
+        <div class="masthead__inner">
+          <a class="masthead__name" href="/">
+            {OWNER}
+            <span class="masthead__role">{ROLE}</span>
+          </a>
+          <nav class="nav" aria-label="Primary">
+            {nav.map((item) => (
+              <a
+                href={item.href}
+                aria-current={isCurrent(item.href) ? 'page' : undefined}
+              >
+                {item.label}
+              </a>
+            ))}
+          </nav>
+        </div>
+      </header>
+
+      <main id="main">
+        <slot />
+      </main>
+
+      <footer class="colophon bleed">
+        <p class="colophon__disclaimer">
+          Personal work, published in a personal capacity. Not published on
+          behalf of any employer. All figures and records shown in demos are
+          dummy data.
+        </p>
+        <p class="fine">
+          &copy; {new Date().getFullYear()} {OWNER} &middot; Brisbane, Australia
+        </p>
+      </footer>
+    </div>
+  </body>
+</html>

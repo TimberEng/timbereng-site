@@ -1,0 +1,23 @@
+# build
+dist/
+.astro/
+node_modules/
+
+# env + local
+.env
+.env.*
+!.env.example
+*.local
+
+# OS / editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/*
+!.vscode/extensions.json
+
+# Never commit: un-sanitised source material.
+# Working files with employer data live OUTSIDE this repo
+# (D:\100-Work\190 - Work - Personal Website).
+_private/
+*.unsanitised.*

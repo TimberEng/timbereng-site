@@ -1,0 +1,42 @@
+---
+/**
+ * Uppercase monospace micro-label for the sheet margin.
+ * Decorative in feel, but load-bearing for the drafting aesthetic.
+ * Use this rather than an ad-hoc span — see CLAUDE.md.
+ *
+ *   <MicroLabel text="CASE / C-CE · 009" />
+ *   <MicroLabel tick={false}>STATUS UPDATED</MicroLabel>
+ */
+interface Props {
+  /** Label text. Alternatively pass children. */
+  text?: string;
+  /** Show the short hairline tick above the label. Default true. */
+  tick?: boolean;
+}
+const { text, tick = true } = Astro.props;
+---
+
+<p class:list={['micro-label', tick && 'micro-label--tick']}>
+  <slot>{text}</slot>
+</p>
+
+<style>
+  .micro-label {
+    font-family: var(--font-mono);
+    font-size: var(--fs-micro);
+    font-weight: var(--fw-medium);
+    line-height: 1.4;
+    text-transform: uppercase;
+    letter-spacing: var(--tr-micro);
+    color: var(--ink-faint);
+    max-width: none;
+  }
+
+  .micro-label--tick::before {
+    content: '';
+    display: block;
+    width: var(--sp-6);
+    border-top: var(--rule) solid var(--hairline-strong);
+    margin-bottom: var(--sp-2);
+  }
+</style>

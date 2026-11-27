@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 150"
+     font-family="IBM Plex Sans, sans-serif">
+  <defs>
+    <marker id="arw" viewBox="0 0 8 8" refX="7" refY="4"
+            markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L8 4 L0 8 z" fill="var(--hairline-strong, #a9a294)"/>
+    </marker>
+  </defs>
+
+  <g stroke="var(--ink, #1b1a17)" stroke-width="1.25" fill="none">
+    <rect x="10"  y="46" width="150" height="58"/>
+    <rect x="220" y="46" width="150" height="58"/>
+    <rect x="430" y="46" width="150" height="58"/>
+    <rect x="640" y="46" width="150" height="58"/>
+  </g>
+
+  <g fill="var(--ink, #1b1a17)" font-size="14" text-anchor="middle">
+    <text x="85"  y="72">Source</text>
+    <text x="295" y="72">Store</text>
+    <text x="505" y="72">Rule</text>
+    <text x="715" y="72">Notify</text>
+  </g>
+
+  <g fill="var(--ink-faint, #6f6a5e)" font-size="10" text-anchor="middle"
+     font-family="IBM Plex Mono, monospace" letter-spacing="1.2">
+    <text x="85"  y="90">NODE 01</text>
+    <text x="295" y="90">NODE 02</text>
+    <text x="505" y="90">NODE 03</text>
+    <text x="715" y="90">NODE 04</text>
+  </g>
+
+  <g stroke="var(--hairline-strong, #a9a294)" stroke-width="1" fill="none"
+     marker-end="url(#arw)">
+    <path id="c-1" d="M160 75 H212"/>
+    <path id="c-2" d="M370 75 H422"/>
+    <path id="c-3" d="M580 75 H632"/>
+  </g>
+
+  <text x="10" y="130" fill="var(--ink-faint, #6f6a5e)" font-size="10"
+        font-family="IBM Plex Mono, monospace" letter-spacing="1.4">
+    SCAFFOLD SAMPLE — NOT A REAL WORKFLOW
+  </text>
+</svg>

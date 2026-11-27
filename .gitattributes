@@ -1,0 +1,15 @@
+# Text is stored LF in the repo and checked out native on Windows.
+* text=auto eol=lf
+
+# Keep these byte-exact.
+*.woff2  binary
+*.woff   binary
+*.png    binary
+*.jpg    binary
+*.jpeg   binary
+*.webp   binary
+*.pdf    binary
+*.ico    binary
+
+# SVG is text, but never let a diff tool mangle an exported drawing.
+*.svg    text eol=lf

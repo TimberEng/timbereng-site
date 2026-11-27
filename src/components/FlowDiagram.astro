@@ -1,0 +1,127 @@
+---
+/**
+ * Wraps an exported SVG and injects animated flow dots along named
+ * connector paths. The SVG is never hand-edited — motion is a layer
+ * applied here, so every diagram gets identical timing.
+ *
+ * The SVG must contain one <path id="..."> per data path you want a
+ * dot on. Pass those ids in `paths`, in the order they should fire.
+ *
+ *   ---
+ *   import svg from '../../diagrams/oven-alert/diagram.svg?raw';
+ *   ---
+ *   <FlowDiagram
+ *     svg={svg}
+ *     paths={['c-form-list', 'c-list-flow', 'c-flow-teams']}
+ *     alt="Form submission reaches the Teams channel via Power Automate."
+ *     caption="Oven monitoring — alert path"
+ *   />
+ *
+ * Rules (CLAUDE.md): data flows only, never structural or containment
+ * diagrams. Dots fire in sequence. prefers-reduced-motion hides them.
+ */
+interface Props {
+  /** Raw SVG markup. Import with Vite's `?raw` suffix. */
+  svg: string;
+  /** Connector path ids, in firing order. Empty = static diagram. */
+  paths?: string[];
+  /** Text alternative for the diagram. Required for a meaningful one. */
+  alt?: string;
+  /** Visible caption under the diagram. */
+  caption?: string;
+  /** Cycle length in seconds. Keep within 4–6. */
+  cycle?: number;
+  /** Delay between successive dots, in seconds. */
+  stagger?: number;
+  /** Dot radius in SVG user units. 1.75 ≈ 3.5px at 1:1 scale. */
+  dotRadius?: number;
+}
+
+const {
+  svg,
+  paths = [],
+  alt,
+  caption,
+  cycle = 5,
+  stagger = 0.6,
+  dotRadius = 1.75,
+} = Astro.props;
+
+if (cycle < 4 || cycle > 6) {
+  console.warn(
+    `[FlowDiagram] cycle ${cycle}s is outside the 4–6s house range.`
+  );
+}
+
+const esc = (s: string) => s.replace(/"/g, '&quot;');
+
+const dots = paths
+  .map((id, i) => {
+    const begin = (i * stagger).toFixed(2);
+    const ref = `#${esc(id)}`;
+    return (
+      `<circle class="flow-dot" r="${dotRadius}" fill="var(--accent-mid)">` +
+      `<animateMotion dur="${cycle}s" begin="${begin}s" ` +
+      `repeatCount="indefinite" calcMode="linear" ` +
+      `keyPoints="0;1" keyTimes="0;1">` +
+      `<mpath href="${ref}" xlink:href="${ref}" />` +
+      `</animateMotion>` +
+      `</circle>`
+    );
+  })
+  .join('');
+
+// Splice the dots in before the closing tag so they paint above the
+// connectors. If the markup is not an SVG, pass it through untouched.
+const close = svg.lastIndexOf('</svg>');
+const markup =
+  close === -1 || dots === ''
+    ? svg
+    : svg.slice(0, close) + dots + svg.slice(close);
+---
+
+<figure class="flow-diagram">
+  <div
+    class="flow-diagram__canvas"
+    role={alt ? 'img' : undefined}
+    aria-label={alt}
+    aria-hidden={alt ? undefined : 'true'}
+    set:html={markup}
+  />
+  {caption && <figcaption class="flow-diagram__caption">{caption}</figcaption>}
+</figure>
+
+<!--
+  Global, not scoped: the SVG arrives through set:html, so Astro's
+  scoping attribute is never applied to its children and a scoped
+  descendant selector would not match. Every rule below is prefixed
+  with .flow-diagram to keep the blast radius tight.
+-->
+<style is:global>
+  .flow-diagram {
+    margin: var(--sp-8) 0;
+  }
+
+  .flow-diagram__canvas svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+
+  .flow-diagram__caption {
+    margin-top: var(--sp-3);
+    padding-top: var(--sp-2);
+    border-top: var(--rule) solid var(--hairline);
+    font-family: var(--font-mono);
+    font-size: var(--fs-micro);
+    text-transform: uppercase;
+    letter-spacing: var(--tr-micro);
+    color: var(--ink-faint);
+  }
+
+  /* SMIL cannot be stopped from CSS, so the dots are removed outright. */
+  @media (prefers-reduced-motion: reduce) {
+    .flow-diagram .flow-dot { display: none; }
+  }
+</style>

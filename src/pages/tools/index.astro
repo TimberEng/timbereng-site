@@ -1,0 +1,42 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import MicroLabel from '../../components/MicroLabel.astro';
+import IndexRow from '../../components/IndexRow.astro';
+---
+
+<BaseLayout
+  title="Tools"
+  description="Interactive engineering teaching tools and lab instrument trainers, running live in the browser."
+>
+  <section class="block">
+    <MicroLabel text="Sheet 01 / 04" />
+    <div class="block__body">
+      <h1>Tools</h1>
+      <p class="lead">
+        [ One paragraph on why these exist — built for teaching and lab
+        operations, sanitised for publication. Phase 1. ]
+      </p>
+    </div>
+  </section>
+
+  <section class="block">
+    <MicroLabel text="Index" />
+    <div class="block__body">
+      <ol class="index-list" role="list">
+        <IndexRow index={1} title="[ Tool 01 — placeholder ]" href="/tools/"
+          description="One line on what it does." meta="HTML · SVG" />
+        <IndexRow index={2} title="[ Tool 02 — placeholder ]" href="/tools/"
+          description="One line on what it does." meta="HTML · Canvas" />
+        <IndexRow index={3} title="[ Tool 03 — placeholder ]" href="/tools/"
+          description="One line on what it does." meta="HTML" />
+      </ol>
+      <p class="fine">
+        Live demos are served from <code>/demos/&lt;slug&gt;/</code>.
+      </p>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .index-list { list-style: none; padding: 0; margin: 0; }
+</style>

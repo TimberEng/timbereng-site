@@ -1,0 +1,125 @@
+---
+/**
+ * One numbered row in an index: number, optional thumbnail, title,
+ * one-line description, arrow. Wrap a group in <ol class="index-list">.
+ */
+interface Props {
+  /** Row number. Rendered zero-padded to two digits. */
+  index: number;
+  title: string;
+  href: string;
+  /** One line. If it needs two, it is too long for an index row. */
+  description?: string;
+  /** Short mono metadata, e.g. "HTML · SVG" or "POWER AUTOMATE". */
+  meta?: string;
+  /** Optional thumbnail path under /public. */
+  thumb?: string;
+  /** Alt text for the thumbnail. Required when thumb is set. */
+  thumbAlt?: string;
+}
+const { index, title, href, description, meta, thumb, thumbAlt = '' } = Astro.props;
+const n = String(index).padStart(2, '0');
+---
+
+<li class="index-row">
+  <a class="index-row__link" href={href}>
+    <span class="index-row__n">{n}</span>
+    {thumb && (
+      <span class="index-row__thumb">
+        <img src={thumb} alt={thumbAlt} loading="lazy" decoding="async" />
+      </span>
+    )}
+    <span class="index-row__body">
+      <span class="index-row__title">{title}</span>
+      {description && <span class="index-row__desc">{description}</span>}
+    </span>
+    {meta && <span class="index-row__meta">{meta}</span>}
+    <span class="index-row__arrow" aria-hidden="true">&rarr;</span>
+  </a>
+</li>
+
+<style>
+  .index-row {
+    border-top: var(--rule) solid var(--hairline);
+    list-style: none;
+  }
+  .index-row:last-child {
+    border-bottom: var(--rule) solid var(--hairline);
+  }
+
+  .index-row__link {
+    display: grid;
+    grid-template-columns: 2.5rem minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: var(--sp-2) var(--sp-4);
+    padding-block: var(--sp-4);
+    text-decoration: none;
+    color: inherit;
+    transition: background-color 120ms linear;
+  }
+  .index-row__link:hover { background-color: var(--accent-wash); }
+
+  .index-row__n {
+    font-family: var(--font-mono);
+    font-size: var(--fs-micro);
+    letter-spacing: var(--tr-micro);
+    color: var(--ink-faint);
+  }
+
+  .index-row__thumb {
+    display: none;
+    align-self: start;
+    border: var(--rule) solid var(--hairline);
+  }
+
+  .index-row__body { display: block; min-width: 0; }
+
+  .index-row__title {
+    display: block;
+    font-size: var(--fs-lead);
+    font-weight: var(--fw-medium);
+    line-height: var(--lh-snug);
+    color: var(--ink);
+  }
+  .index-row__link:hover .index-row__title { color: var(--accent); }
+
+  .index-row__desc {
+    display: block;
+    margin-top: var(--sp-1);
+    font-size: var(--fs-fine);
+    color: var(--ink-muted);
+    line-height: var(--lh-snug);
+  }
+
+  .index-row__meta {
+    font-family: var(--font-mono);
+    font-size: var(--fs-micro);
+    text-transform: uppercase;
+    letter-spacing: var(--tr-micro);
+    color: var(--ink-faint);
+    white-space: nowrap;
+  }
+
+  .index-row__arrow {
+    display: none;            /* shown from 48rem up — see below */
+    font-size: var(--fs-body);
+    color: var(--ink-faint);
+    transition: transform 120ms linear, color 120ms linear;
+  }
+  .index-row__link:hover .index-row__arrow {
+    color: var(--accent);
+    transform: translateX(3px);
+  }
+
+  @media (min-width: 48rem) {
+    .index-row__link {
+      grid-template-columns: 2.5rem 5rem minmax(0, 1fr) auto auto;
+    }
+    .index-row__thumb { display: block; }
+    .index-row__arrow { display: block; }
+    /* No thumbnail: let the body span the thumbnail column. */
+    .index-row__link:not(:has(.index-row__thumb)) {
+      grid-template-columns: 2.5rem minmax(0, 1fr) auto auto;
+    }
+  }
+</style>
