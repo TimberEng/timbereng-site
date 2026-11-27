@@ -58,7 +58,7 @@ table.t th,table.t td{border-bottom:1px solid var(--line);padding:5px 8px;text-a
 table.t th{background:#efece5;font-weight:600}
 table.t th:first-child,table.t td:first-child{text-align:left}
 .mono{font-family:var(--mono)}
-.btn{background:var(--card);border:1px solid #b9b4a8;border-radius:7px;padding:6px 11px;cursor:pointer;color:var(--ink);font-size:13.5px;font-weight:500;user-select:none;-webkit-user-select:none;touch-action:none}
+.btn{background:var(--card);border:1px solid #b9b4a8;border-radius:7px;padding:6px 11px;cursor:pointer;color:var(--ink);font-size:14.5px;font-weight:500;user-select:none;-webkit-user-select:none;touch-action:none}
 .btn:hover{border-color:var(--accent);color:var(--accent2)}
 .btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
 .btn.pri:hover{background:var(--accent2);color:#fff}
@@ -66,7 +66,7 @@ table.t th:first-child,table.t td:first-child{text-align:left}
 .btn.down{background:var(--accentBg)}
 .btn:disabled{opacity:.4;cursor:not-allowed}
 .btnrow{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
-label.inl{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;margin-right:10px}
+label.inl{display:inline-flex;align-items:center;gap:6px;font-size:14.5px;margin-right:10px}
 select,input[type=number],input[type=text]{border:1px solid #b9b4a8;border-radius:6px;padding:4px 7px;background:#fff;color:var(--ink)}
 .chartwrap{position:relative;height:300px}
 .chartwrap canvas{position:absolute;inset:0;width:100%;height:100%}
@@ -78,10 +78,10 @@ select,input[type=number],input[type=text]{border:1px solid #b9b4a8;border-radiu
 
 /* ---------- OPERATE ---------- */
 #opStage{transform-origin:0 0}
-.op{display:grid;grid-template-columns:330px 250px 1fr;gap:14px;align-items:start;width:1520px}
+.op{display:grid;grid-template-columns:330px 250px 1fr;gap:14px;align-items:start;width:100%;min-width:1180px;max-width:2300px}
 .rgrid{display:grid;grid-template-columns:1fr 1.15fr;gap:14px;align-items:start}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
-.panel h4{margin:0 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:var(--mute)}
+.panel h4{margin:0 0 6px;font-size:13.5px;text-transform:uppercase;letter-spacing:.6px;color:var(--mute)}
 #instr{display:block;width:306px;height:640px}
 .live{font-family:var(--mono);font-size:26px;font-weight:600;letter-spacing:.5px}
 .lbl{font-size:11.5px;color:var(--mute);text-transform:uppercase;letter-spacing:.5px}
@@ -90,18 +90,18 @@ select,input[type=number],input[type=text]{border:1px solid #b9b4a8;border-radiu
 #mag{display:block;width:226px;height:300px;border-radius:8px;background:#eef4f8}
 .speed button{padding:3px 8px;font-size:12.5px}
 .speed button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
-.steps{list-style:none;margin:0;padding:0;font-size:13px;max-height:470px;overflow:auto}
+.steps{list-style:none;margin:0;padding:0;font-size:14.5px;max-height:560px;overflow:auto}
 .steps li{display:grid;grid-template-columns:22px 1fr;gap:4px;padding:3px 4px;border-radius:6px;color:var(--mute)}
 .steps li .ck{width:16px;height:16px;border-radius:4px;border:1.5px solid #b9b4a8;margin-top:2px;display:flex;align-items:center;justify-content:center;font-size:11px;color:#fff}
 .steps li.done{color:var(--ink2)}
 .steps li.done .ck{background:var(--ok);border-color:var(--ok)}
 .steps li.cur{background:var(--accentBg);color:var(--ink);font-weight:600}
 .steps li.cur .ck{border-color:var(--accent)}
-.instr{background:var(--accentBg);border-radius:8px;padding:8px 10px;font-size:13.5px;margin:8px 0;min-height:44px}
+.instr{background:var(--accentBg);border-radius:8px;padding:9px 11px;font-size:15px;margin:8px 0;min-height:44px}
 .msg{font-size:13px;border-radius:7px;padding:6px 10px;margin:6px 0}
 .msg.warn{background:var(--warnBg);color:#6d4300}.msg.bad{background:var(--badBg);color:var(--bad)}.msg.ok{background:var(--okBg);color:var(--ok)}
 .grp{border-top:1px dashed var(--line);padding-top:6px;margin-top:6px}
-.grp .gt{font-size:11.5px;color:var(--mute);text-transform:uppercase;letter-spacing:.5px;margin-bottom:2px}
+.grp .gt{font-size:12.5px;color:var(--mute);text-transform:uppercase;letter-spacing:.5px;margin-bottom:2px}
 #readTable{max-height:150px;overflow:auto;font-size:12.5px}
 #readTable table td,#readTable table th{padding:2px 6px}
 .askread{border:2px solid var(--accent);border-radius:8px;padding:8px;background:#f2fafc;animation:pulse 1.2s infinite}
@@ -141,6 +141,11 @@ textarea{width:100%;font-family:var(--mono);font-size:12.5px;border:1px solid #b
 .shape figure{margin:0;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px;width:250px}
 .shape figcaption{font-size:13px;margin-top:4px}
 body.zh .en{display:none!important}body:not(.zh) .zh{display:none!important}
+.sizeset{margin-left:auto;display:flex;gap:4px}
+.sizeset[hidden]{display:none}
+.szbtn{background:#35435a;color:#fff;border:1px solid #5fc3df;border-radius:14px;padding:3px 12px;cursor:pointer;font-weight:600;font-size:13px}
+.szbtn:hover{background:#5fc3df;color:var(--ink)}
+.szbtn.on{background:#5fc3df;color:var(--ink)}
 .langbtn{margin-left:auto;background:#35435a;color:#fff;border:1px solid #5fc3df;border-radius:14px;padding:3px 14px;cursor:pointer;font-weight:600;font-size:13px}
 .langbtn:hover{background:#5fc3df;color:var(--ink)}
 .toc{display:flex;gap:10px;flex-wrap:wrap;margin:4px 0 6px}.toc a{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:4px 14px;color:var(--accent2);text-decoration:none;font-weight:600;font-size:14px}
@@ -160,7 +165,12 @@ footer{font-size:12px;color:var(--mute);text-align:center;padding:10px}
 <body>
 <header>
   <div class="hrow"><h1><span class="en">Mini Disk Infiltrometer — Interactive Trainer</span><span class="zh">微型圆盘入渗仪 — 交互式培训</span></h1>
-  <span class="sub"><span class="en">Tension infiltrometer · unsaturated hydraulic conductivity K(h) · Zhang (1997) method</span><span class="zh">张力入渗仪 · 非饱和导水率 K(h) · Zhang (1997) 方法</span></span></div>
+  <span class="sub"><span class="en">Tension infiltrometer · unsaturated hydraulic conductivity K(h) · Zhang (1997) method</span><span class="zh">张力入渗仪 · 非饱和导水率 K(h) · Zhang (1997) 方法</span></span>
+  <span class="sizeset" id="sizeRow" hidden>
+    <button class="szbtn" data-size="down" title="Smaller">A&minus;</button>
+    <button class="szbtn" data-size="up" title="Bigger">A+</button>
+    <button class="szbtn on" data-size="auto" id="sizeAuto" title="Fit this console to the window">Auto</button>
+  </span></div>
   <nav id="nav">
     <button data-tab="theory" class="on"><span class="num">1</span><span class="en">Theory</span><span class="zh">理论</span></button>
     <button data-tab="operate"><span class="num">2</span><span class="en">Use the infiltrometer</span><span class="zh">仪器操作</span></button>
@@ -580,10 +590,10 @@ footer{font-size:12px;color:var(--mute);text-align:center;padding:10px}
 <li>Alagna, V. et al. (2018) on minidisk ethanol/water repellency-index methods, incl. the RI classes of Iovino et al. (2018).</li>
 <li>Dane, J.H. &amp; Topp, G.C. (eds) (2002) <i>Methods of Soil Analysis Part 4: Physical Methods</i>. SSSA.</li>
 <li>USDA Soil Survey Manual: saturated hydraulic conductivity classes, used here as an indicative scale only.</li>
-</ul></div>
+</ul>
+<p style="font-size:13px;color:var(--ink2);border-top:1px solid var(--line);padding-top:9px;margin-top:12px">A training aid built from published literature and manufacturer documentation. Not affiliated with, or endorsed by, METER Group. Verify every procedure against the current manual before field use.</p></div>
 </div></section>
 </main>
-<footer><span class="en">Training aid prepared from METER documentation. Not affiliated with METER Group. Verify procedures against the current manual before field use.</span><span class="zh">本培训材料根据 METER 文档编写，与 METER Group 无隶属关系。现场使用前请以最新版手册为准核对操作步骤。</span></footer>
 
 <script>
 'use strict';
@@ -676,6 +686,7 @@ function watchChart(cv,fn){if(chartObs.has(cv))return;let lw=0,lh=0;
 let curTab='theory';
 el('nav').addEventListener('click',e=>{const b=e.target.closest('button[data-tab]');if(b)showTab(b.dataset.tab);});
 function showTab(t){curTab=t;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
+  el('sizeRow').hidden = t!=='operate';
   document.querySelectorAll('.tab').forEach(s=>s.classList.toggle('on',s.id==='tab-'+t));
   if(t==='theory'){drawKh();drawA();drawEx();}
   if(t==='operate'){fitZoom();}
@@ -1133,6 +1144,7 @@ function flashShake(){const s=el('instr');s.classList.remove('shake');void s.off
 
 /* delegated events */
 document.addEventListener('click',e=>{
+  const sz=e.target.closest('[data-size]');if(sz){setScale(sz.dataset.size);return;}
   const sp=e.target.closest('[data-speed]');if(sp){SIM.speed=+sp.dataset.speed;renderSpeed();return;}
   const a=e.target.closest('[data-act]');if(!a||a.disabled)return;const v=a.dataset.act;
   if(v.startsWith('d:'))return dAct(v.slice(2));if(v.startsWith('r:'))return rCalc();if(v.startsWith('m:'))return mAct(v.slice(2),a.dataset.arg);
@@ -1181,12 +1193,28 @@ function paintLive(){const put=(k,v)=>{const n=document.querySelector(`[data-liv
   const gc=document.querySelector('[data-gauge=ch]');if(gc)gc.style.width=(SIM.chFill*100).toFixed(1)+'%';
   const gr=document.querySelector('[data-gauge=res]');if(gr)gr.style.width=(SIM.resVol/95*100).toFixed(1)+'%';}
 
-/* ---------- fit-to-screen zoom (operate tab) ---------- */
-let W0=0,H0=0;
+/* ---------- fit-to-screen zoom (operate tab) ----------
+   The console is a fixed 1520px grid, so spare width can only be used by
+   scaling, never by reflowing. Auto fits it to the window; the ceiling is
+   above 1 so a tall window enlarges it instead of stopping at 100%, and
+   A- / A+ override Auto when the fit is not what you want.            */
+let H0=0,userScale=1;
 function fitZoom(){const st=el('opStage');if(curTab!=='operate')return;st.style.zoom='';
-  if(innerWidth<900)return;const op=st.firstElementChild;W0=op.scrollWidth;H0=op.scrollHeight+90;
+  if(innerWidth<900)return;const op=st.firstElementChild;H0=op.scrollHeight+16;
   const head=document.querySelector('header').offsetHeight;
-  const z=Math.max(.6,Math.min(1,(innerHeight-head-30)/H0,(innerWidth-40)/W0));st.style.zoom=z.toFixed(3);}
+  /* Height is the only constraint now. The grid is fluid, so spare width is
+     taken by the third column instead of being left beside a fixed block, and
+     the slack is 16 + 12 rather than 90 + 30 — the old margin threw away about
+     120px of window height, which is the difference between 87% and 97%.   */
+  let z=Math.min(1.35,(innerHeight-head-12)/H0);
+  z=Math.max(.6,z)*userScale;
+  z=Math.max(.5,Math.min(1.7,z));
+  st.style.zoom=z.toFixed(3);}
+function setScale(how){
+  userScale = how==='auto' ? 1
+            : Math.max(.75, Math.min(1.6, userScale*(how==='up'?1.08:1/1.08)));
+  const b=el('sizeAuto'); if(b) b.classList.toggle('on', userScale===1);
+  fitZoom();}
 addEventListener('resize',fitZoom);
 
 /* ================= DATA PROCESSING ================= */

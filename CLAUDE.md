@@ -76,10 +76,22 @@ leave the block out. Do not block the page on it and do not keep asking.
 
 ## Demos
 
-Standalone HTML tools are copied into `public/demos/<slug>/index.html`
-unchanged and linked full-page. Do not port them into `.astro`, do not
-iframe them, and do not restyle them to match the site. They are separate
-artefacts with their own CSS; that isolation is deliberate.
+Standalone HTML tools are copied into `public/demos/<slug>/index.html` and
+linked full-page. Do not port them into `.astro`, do not iframe them, and do
+not restyle them to match the site. They are separate artefacts with their
+own CSS; that isolation is deliberate.
+
+Three kinds of change to a demo are allowed, each only with Alan's
+confirmation on that specific change:
+
+- **Sanitisation** — taking out anything the rules below forbid publishing.
+- **Fitting this site's context** — where the demo contradicts a decision the
+  site has already made: an external font request the CSP blocks, a dark mode
+  on a light-only site, a second language on an English-only site.
+- **Fixing a defect** in the demo itself.
+
+Nothing else. Name every such change in the commit message, so a published
+demo can always be diffed back against the original it came from.
 
 ## Diagrams
 
