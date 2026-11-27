@@ -1,0 +1,23 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import MicroLabel from '../components/MicroLabel.astro';
+---
+
+<BaseLayout
+  title="Not found"
+  description="That page does not exist on this site."
+>
+  <section class="block">
+    <MicroLabel text="Error 404" />
+    <div class="block__body">
+      <h1>Not found</h1>
+      <p class="lead">
+        That page does not exist. It may have moved, or the link may be wrong.
+      </p>
+      <p>
+        Try the <a href="/">index</a>, the <a href="/tools/">tools</a>, or the
+        <a href="/workflows/">workflows</a>.
+      </p>
+    </div>
+  </section>
+</BaseLayout>

@@ -17,13 +17,16 @@ Node 24 (see `.nvmrc`). Astro 7 requires Node 22.23.4 or newer.
 
 ## Deploy
 
-Cloudflare Pages builds `main` on push.
+Cloudflare Workers static assets, built from `main` on push by Workers
+Builds. No Worker script — `dist/` is served straight from the edge.
 
-| Setting        | Value           |
-| -------------- | --------------- |
-| Build command  | `npm run build` |
-| Output         | `dist`          |
-| Node version   | 24              |
+| Setting        | Value               |
+| -------------- | ------------------- |
+| Build command  | `npm run build`     |
+| Deploy command | `npx wrangler deploy` |
+| Node version   | 24                  |
+
+Asset directory and routing live in `wrangler.jsonc`.
 
 ## Notes
 

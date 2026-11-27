@@ -9,9 +9,22 @@ claude.ai Project "Personal Website_TimberEng" — do not duplicate them here.
 - Astro 7, `output: 'static'`, `trailingSlash: 'always'`
 - No UI framework. No React, no Vue, no Svelte. Ship zero JS by default.
 - Hand-written CSS with custom properties. No Tailwind, no CSS framework.
-- Node 24 (`.nvmrc`). Deployed by Cloudflare Pages on push to `main`.
-  Astro 7 needs >=22.23.4; Pages preinstalls 22.23.4 and 24.22.1, so 24 keeps
-  clear of the floor and matches the local machine.
+- Node 24 (`.nvmrc`). Astro 7 needs >=22.23.4; the build image preinstalls
+  22.23.4 and 24.22.1, so 24 keeps clear of the floor and matches the local
+  machine.
+- Hosted on **Cloudflare Workers static assets**, not Pages — Cloudflare's
+  own guidance is to start new projects on Workers, and new features land
+  there only. Config is `wrangler.jsonc`; there is no Worker script, just
+  `dist/` served from the edge. Workers Builds deploys on push to `main`:
+  build `npm run build`, deploy `npx wrangler deploy`.
+
+## Response headers
+
+`public/_headers` is copied verbatim into `dist/` by Astro and read by
+Workers. Limits: 100 rules, 2,000 characters a line. Repeated headers across
+matching rules are joined with commas, so never set the same header in two
+rules that both match a path. Read the notes in that file before tightening
+the CSP — the demos under `/demos/` rely on inline script and style.
 
 If a page genuinely needs interactivity, write plain `<script>` in the
 `.astro` file and keep it under ~50 lines. Anything larger is a demo and
