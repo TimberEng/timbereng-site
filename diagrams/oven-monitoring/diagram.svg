@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 1000 564" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="oven-monitoring-title oven-monitoring-desc" id="oven-monitoring-root">
+        <title id="oven-monitoring-title">Lab oven monitoring: two flows, one log</title>
+        <desc id="oven-monitoring-desc">Two automated flows share one usage log: an event-driven flow routes each form submission through a three-case switch, where check-in and check-out wait 30 seconds after writing and check-status reads with no delay, to a Teams post, with only check-in creating a calendar event; a daily scheduled flow reads the same log to post reminders for sessions open more than a day.</desc>
+        <defs>
+          <marker id="oven-monitoring-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="var(--ink-faint, #6f6a5e)"/></marker>
+        </defs>
+
+        <!-- Lane headers and divider (divider gapped around the shared log) -->
+        <text x="24" y="36" fill="var(--ink-faint, #6f6a5e)" font-size="11" letter-spacing="0.14em" text-anchor="start" font-family="var(--font-mono, 'IBM Plex Mono', ui-monospace, monospace)">A · EVENT-DRIVEN</text>
+        <text x="24" y="424" fill="var(--ink-faint, #6f6a5e)" font-size="11" letter-spacing="0.14em" text-anchor="start" font-family="var(--font-mono, 'IBM Plex Mono', ui-monospace, monospace)">B · SCHEDULED</text>
+        <line x1="24" y1="400" x2="224" y2="400" stroke="var(--hairline, #cdc7b9)" stroke-width="1"/>
+        <line x1="432" y1="400" x2="976" y2="400" stroke="var(--hairline, #cdc7b9)" stroke-width="1"/>
+
+        <!-- Connectors, in firing order. Paths, not lines: <FlowDiagram> animates
+             them with <mpath>, which can only target a <path>. -->
+        <g stroke="var(--ink-faint, #6f6a5e)" stroke-width="1" fill="none"
+           marker-end="url(#oven-monitoring-arrow)">
+          <path id="c-1" d="M200 100 H240"/>
+          <path id="c-2" d="M416 100 H456"/>
+          <path id="c-3" d="M608 128 H800"/>
+          <path id="c-4" d="M888 240 V288"/>
+          <path id="c-5" d="M200 488 H240" stroke-dasharray="5,4"/>
+          <path id="c-6" d="M416 488 H456"/>
+          <path id="c-7" d="M632 488 H800"/>
+          <!-- Check-out and check-status: static, carry no id -->
+          <path d="M608 168 H800"/>
+          <path d="M608 208 H800"/>
+        </g>
+
+        <!-- Connector micro-labels -->
+        <g fill="var(--ink-faint, #6f6a5e)" font-size="11" letter-spacing="0.14em"
+           font-family="var(--font-mono, 'IBM Plex Mono', ui-monospace, monospace)">
+          <text x="704" y="120" text-anchor="middle">30S SETTLE</text>
+          <text x="704" y="160" text-anchor="middle">30S SETTLE</text>
+          <text x="704" y="200" text-anchor="middle">NO DELAY - READ ONLY</text>
+          <text x="880" y="268" text-anchor="end">CHECK-IN ONLY</text>
+        </g>
+
+        <!-- Lane A -->
+        <rect x="24" y="48" width="176" height="104" fill="var(--paper-sunk, #efebe1)" stroke="var(--hairline, #cdc7b9)" stroke-width="1"/>
+        <text x="36" y="68" fill="var(--ink-faint, #6f6a5e)" font-size="11" letter-spacing="0.14em" text-anchor="start" font-family="var(--font-mono, 'IBM Plex Mono', ui-monospace, monospace)">01 · TRIGGER</text>
+        <text x="112" y="100" fill="var(--ink, #1b1a17)" font-size="13" font-weight="400" text-anchor="middle" font-family="var(--font-sans, 'IBM Plex Sans', system-ui, sans-serif)">Request form</text>
+        <text x="112" y="122" fill="var(--ink-muted, #5f5b52)" font-size="11" letter-spacing="0.14em" text-anchor="middle" font-family="var(--font-mono, 'IBM Plex Mono', ui-monospace, monospace)">NO SIGN-IN</text>
+        <text x="112" y="138" fill="var(--ink-muted, #5f5b52)" font-size="11" letter-spacing="0.14em" text-anchor="middle" font-family="var(--font-mono, 'IBM Plex Mono', ui-monospace, monospace)">FREE-TEXT NAMES</text>
+        <rect x="456" y="48" width="152" height="192" fill="none" stroke="var(--hairline-strong, #a9a294)" stroke-width="1"/>
+        <text x="468" y="68" fill="var(--ink-faint, #6f6a5e)" font-size="11" letter-spacing="0.14em" text-anchor="start" font-family="var(--font-mono, 'IBM Plex Mono', ui-monospace, monospace)">03 · LOGIC</text>
+        <text x="532" y="92" fill="var(--ink, #1b1a17)" font-size="13" font-weight="400" text-anchor="middle" font-family="var(--font-sans, 'IBM Plex Sans', system-ui, sans-serif)">Switch</text>
+        <line x1="456" y1="108" x2="608" y2="108" stroke="var(--hairline, #cdc7b9)" stroke-width="1"/>
+        <line x1="456" y1="148" x2="608" y2="148" stroke="var(--hairline, #cdc7b9)" stroke-width="1"/>
+        <line x1="456" y1="188" x2="608" y2="188" stroke="var(--hairline, #cdc7b9)" stroke-width="1"/>
+        <text x="468" y="132" fill="var(--ink-muted, #5f5b52)" font-size="11" letter-spacing="0.14em" text-anchor="start" font-family="var(--font-mono, 'IBM Plex Mono', ui-monospace, monospace)">CHECK IN</text>
+        <text x="468" y="172" fill="var(--ink-muted, #5f5b52)" font-size="11" letter-spacing="0.14em" text-anchor="start" font-family="var(--font-mono, 'IBM Plex Mono', ui-monospace, monospace)">CHECK OUT</text>
+        <text x="468" y="212" fill="var(--ink-muted, #5f5b52)" font-size="11" letter-spacing="0.14em" text-anchor="start" font-family="var(--font-mono, 'IBM Plex Mono', ui-monospace, monospace)">CHECK STATUS</text>
+        <rect x="800" y="48" width="176" height="192" fill="none" stroke="var(--hairline-strong, #a9a294)" stroke-width="1" stroke-dasharray="4,3"/>
+        <text x="812" y="68" fill="var(--ink-faint, #6f6a5e)" font-size="11" letter-spacing="0.14em" text-anchor="start" font-family="var(--font-mono, 'IBM Plex Mono', ui-monospace, monospace)">04 · OUTPUT</text>
+        <text x="888" y="152" fill="var(--ink, #1b1a17)" font-size="13" font-weight="400" text-anchor="middle" font-family="var(--font-sans, 'IBM Plex Sans', system-ui, sans-serif)">Teams post</text>
+        <text x="888" y="174" fill="var(--ink-muted, #5f5b52)" font-size="11" letter-spacing="0.14em" text-anchor="middle" font-family="var(--font-mono, 'IBM Plex Mono', ui-monospace, monospace)">HTML TABLE</text>
+        <text x="888" y="190" fill="var(--ink-muted, #5f5b52)" font-size="11" letter-spacing="0.14em" text-anchor="middle" font-family="var(--font-mono, 'IBM Plex Mono', ui-monospace, monospace)">CHANNEL + CHAT</text>
+        <rect x="800" y="288" width="176" height="88" fill="none" stroke="var(--hairline-strong, #a9a294)" stroke-width="1" stroke-dasharray="4,3"/>
+        <text x="812" y="308" fill="var(--ink-faint, #6f6a5e)" font-size="11" letter-spacing="0.14em" text-anchor="start" font-family="var(--font-mono, 'IBM Plex Mono', ui-monospace, monospace)">05 · OUTPUT</text>
+        <text x="888" y="340" fill="var(--ink, #1b1a17)" font-size="13" font-weight="400" text-anchor="middle" font-family="var(--font-sans, 'IBM Plex Sans', system-ui, sans-serif)">Calendar event</text>
+        <text x="888" y="362" fill="var(--ink-muted, #5f5b52)" font-size="11" letter-spacing="0.14em" text-anchor="middle" font-family="var(--font-mono, 'IBM Plex Mono', ui-monospace, monospace)">BOOKED PERIOD</text>
+
+        <!-- Shared table spanning both lanes (focal) -->
+        <rect x="240" y="48" width="176" height="492" fill="var(--accent-wash, rgba(15,76,129,0.075))" stroke="var(--accent, #0f4c81)" stroke-width="1"/>
+        <text x="252" y="68" fill="var(--accent, #0f4c81)" font-size="11" letter-spacing="0.14em" text-anchor="start" font-family="var(--font-mono, 'IBM Plex Mono', ui-monospace, monospace)">02 · SHARED TABLE</text>
+        <text x="328" y="284" fill="var(--ink, #1b1a17)" font-size="13" font-weight="400" text-anchor="middle" font-family="var(--font-sans, 'IBM Plex Sans', system-ui, sans-serif)">Usage log</text>
+        <text x="328" y="306" fill="var(--ink-muted, #5f5b52)" font-size="11" letter-spacing="0.14em" text-anchor="middle" font-family="var(--font-mono, 'IBM Plex Mono', ui-monospace, monospace)">EXCEL TABLE</text>
+        <text x="328" y="322" fill="var(--ink-muted, #5f5b52)" font-size="11" letter-spacing="0.14em" text-anchor="middle" font-family="var(--font-mono, 'IBM Plex Mono', ui-monospace, monospace)">1 ROW PER SUBMISSION</text>
+
+        <!-- Lane B -->
+        <rect x="24" y="436" width="176" height="104" fill="var(--paper-sunk, #efebe1)" stroke="var(--hairline, #cdc7b9)" stroke-width="1"/>
+        <text x="36" y="456" fill="var(--ink-faint, #6f6a5e)" font-size="11" letter-spacing="0.14em" text-anchor="start" font-family="var(--font-mono, 'IBM Plex Mono', ui-monospace, monospace)">06 · TRIGGER</text>
+        <text x="112" y="488" fill="var(--ink, #1b1a17)" font-size="13" font-weight="400" text-anchor="middle" font-family="var(--font-sans, 'IBM Plex Sans', system-ui, sans-serif)">Daily schedule</text>
+        <text x="112" y="510" fill="var(--ink-muted, #5f5b52)" font-size="11" letter-spacing="0.14em" text-anchor="middle" font-family="var(--font-mono, 'IBM Plex Mono', ui-monospace, monospace)">RECURRENCE</text>
+        <rect x="456" y="436" width="176" height="104" fill="none" stroke="var(--hairline-strong, #a9a294)" stroke-width="1"/>
+        <text x="468" y="456" fill="var(--ink-faint, #6f6a5e)" font-size="11" letter-spacing="0.14em" text-anchor="start" font-family="var(--font-mono, 'IBM Plex Mono', ui-monospace, monospace)">07 · LOGIC</text>
+        <text x="544" y="488" fill="var(--ink, #1b1a17)" font-size="13" font-weight="400" text-anchor="middle" font-family="var(--font-sans, 'IBM Plex Sans', system-ui, sans-serif)">Overdue filter</text>
+        <text x="544" y="510" fill="var(--ink-muted, #5f5b52)" font-size="11" letter-spacing="0.14em" text-anchor="middle" font-family="var(--font-mono, 'IBM Plex Mono', ui-monospace, monospace)">OPEN MORE THAN 1 DAY</text>
+        <rect x="800" y="436" width="176" height="104" fill="none" stroke="var(--hairline-strong, #a9a294)" stroke-width="1" stroke-dasharray="4,3"/>
+        <text x="812" y="456" fill="var(--ink-faint, #6f6a5e)" font-size="11" letter-spacing="0.14em" text-anchor="start" font-family="var(--font-mono, 'IBM Plex Mono', ui-monospace, monospace)">08 · OUTPUT</text>
+        <text x="888" y="488" fill="var(--ink, #1b1a17)" font-size="13" font-weight="400" text-anchor="middle" font-family="var(--font-sans, 'IBM Plex Sans', system-ui, sans-serif)">Reminder post</text>
+        <text x="888" y="510" fill="var(--ink-muted, #5f5b52)" font-size="11" letter-spacing="0.14em" text-anchor="middle" font-family="var(--font-mono, 'IBM Plex Mono', ui-monospace, monospace)">PER OVEN, PER PERSON</text>
+      </svg>

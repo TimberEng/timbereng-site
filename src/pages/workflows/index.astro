@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import MicroLabel from '../../components/MicroLabel.astro';
+import IndexRow from '../../components/IndexRow.astro';
 ---
 
 <BaseLayout
@@ -17,10 +18,32 @@ import MicroLabel from '../../components/MicroLabel.astro';
         moves, and what measurably changed.
       </p>
       <p>
-        Equipment booking, oven and chamber monitoring, induction records and
-        Teams notifications. Written up in full shortly &mdash; the diagrams
-        are being drawn.
+        Every diagram is drawn from the real flow and then stripped: dummy
+        labels throughout, no file or table names, no recipients, no records.
+      </p>
+    </div>
+  </section>
+
+  <section class="block">
+    <MicroLabel text="Index" />
+    <div class="block__body">
+      <ol class="index-list" role="list">
+        <IndexRow
+          index={1}
+          title="Oven monitoring and alerts"
+          href="/workflows/oven-monitoring/"
+          description="A sign-in-free form logs every oven session; anything still open after a day is chased automatically."
+          meta="Power Automate · Excel"
+        />
+      </ol>
+      <p class="fine">
+        Equipment booking, DAQ training and setup, and material storage tags
+        are being written up next.
       </p>
     </div>
   </section>
 </BaseLayout>
+
+<style>
+  .index-list { list-style: none; padding: 0; margin: 0; }
+</style>

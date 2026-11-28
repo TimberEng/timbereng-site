@@ -1,0 +1,156 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import MicroLabel from '../../components/MicroLabel.astro';
+import FlowDiagram from '../../components/FlowDiagram.astro';
+import diagram from '../../../diagrams/oven-monitoring/diagram.svg?raw';
+---
+
+<BaseLayout
+  title="Oven monitoring and alerts"
+  description="Two Power Automate flows over one Excel table — a sign-in-free form logs every laboratory oven session, summarises it to Teams, and chases anything still open the next day."
+>
+  <section class="block">
+    <MicroLabel text="Workflow / W-01" />
+    <div class="block__body">
+      <h1>Oven monitoring and alerts</h1>
+      <p class="lead">
+        Two automated flows over one spreadsheet: every oven session is logged
+        from a form that needs no sign-in, summarised back to Teams, and chased
+        the following day if it is still open.
+      </p>
+    </div>
+  </section>
+
+  <section class="block">
+    <MicroLabel text="The problem" />
+    <div class="block__body">
+      <p>
+        Oven use was not recorded anywhere. Anyone could start a run and walk
+        away, and there was no way to find out who was using a given oven.
+      </p>
+      <p>
+        That cost two groups. A student waiting for a free oven could not tell
+        whether one was genuinely in use or simply left loaded, so the safe
+        assumption was always to wait. And the technical team had no usage
+        record at all to work from when a unit was due for maintenance or had
+        to be taken out of service.
+      </p>
+    </div>
+  </section>
+
+  <section class="block">
+    <MicroLabel text="What I built" />
+    <div class="block__body">
+      <p>
+        A Microsoft Form with no sign-in records check-in, check-out and status
+        requests. Each submission writes a row to a single Excel table, and a
+        switch routes it to its branch: the flow reads the table back, builds a
+        summary and posts it to Teams. A check-in also creates a calendar event
+        covering the booked period.
+      </p>
+      <p>
+        A second flow runs daily against the same table. It filters for sessions
+        still open after more than a day and messages both the person who opened
+        them and the technical team.
+      </p>
+    </div>
+  </section>
+
+  <section class="block">
+    <MicroLabel text="How it works" />
+    <div class="block__body">
+      <FlowDiagram
+        svg={diagram}
+        paths={['c-1', 'c-2', 'c-3', 'c-4', 'c-5', 'c-6', 'c-7']}
+        alt="Two lanes sharing one store. Above, a request form writes to the usage log, a three-case switch routes check-in, check-out and status to a Teams post, and check-in alone goes on to create a calendar event. Below, a daily schedule reads the same usage log, filters for sessions open more than a day, and posts a reminder."
+        caption="Oven monitoring — two flows, one log"
+      />
+
+      <h3>The form deliberately has no sign-in</h3>
+      <p>
+        It takes free-text names and requires no login, so anyone in the
+        laboratory can check in from a phone in seconds without an account
+        being provisioned first. Names are not validated, and that trade was
+        made on purpose: a log nobody can be bothered to fill in records
+        nothing at all.
+      </p>
+
+      <h3>A 30-second delay, only where a write comes before a read</h3>
+      <p>
+        Check-in and check-out write a row and then read the whole table back
+        to build the summary. The Excel connector serves a cached view, so an
+        immediate read returns the table as it stood before the write &mdash;
+        and the summary goes out missing the session that just triggered it.
+      </p>
+      <p>
+        A 30-second delay sits on exactly those two branches. The status branch
+        only reads and never writes, so it has none. The delay is placed
+        against the race condition rather than applied to the switch as a
+        blanket precaution.
+      </p>
+
+      <h3>Reporting every current user, not just the last entry</h3>
+      <p>
+        The first version read the most recent row and named one person.
+        Several ovens run at once and a single oven can be shared, so the
+        summary groups open sessions by oven and lists each person against it.
+        The daily reminder walks the same structure &mdash; each oven, then
+        each person on it.
+      </p>
+    </div>
+  </section>
+
+  <section class="block">
+    <MicroLabel text="Built with" />
+    <div class="block__body">
+      <ul class="spec" role="list">
+        <li><span class="spec__k">Form</span><span class="spec__v">Microsoft Forms &mdash; no sign-in, free-text names</span></li>
+        <li><span class="spec__k">Store</span><span class="spec__v">Excel Online, one row per submission</span></li>
+        <li><span class="spec__k">Logic</span><span class="spec__v">Power Automate &mdash; a three-case switch on submission, and a daily recurrence</span></li>
+        <li><span class="spec__k">Notifications</span><span class="spec__v">Microsoft Teams, channel post and direct message</span></li>
+        <li><span class="spec__k">Calendar</span><span class="spec__v">Outlook, one event per booked period</span></li>
+      </ul>
+      <p class="fine">
+        Neither flow sends email. The team&rsquo;s addresses are held in a single
+        step and used only to resolve Teams profiles.
+      </p>
+    </div>
+  </section>
+
+  <section class="block">
+    <MicroLabel text="Outcome" />
+    <div class="block__body">
+      <p>
+        Oven use is now logged on every session. The fewer than twenty people
+        who use the ovens are notified automatically, and an overdue run is
+        followed up the next day rather than discovered by whoever needs the
+        oven next.
+      </p>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .spec { list-style: none; padding: 0; margin: 0; }
+  .spec li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--sp-1);
+    padding-block: var(--sp-3);
+    border-top: var(--rule) solid var(--hairline);
+    max-width: var(--measure);
+  }
+  .spec li:last-child { border-bottom: var(--rule) solid var(--hairline); }
+  .spec__k {
+    font-family: var(--font-mono);
+    font-size: var(--fs-micro);
+    text-transform: uppercase;
+    letter-spacing: var(--tr-micro);
+    line-height: 1.4;
+    color: var(--ink-faint);
+  }
+  .spec__v { font-size: var(--fs-body); color: var(--ink); line-height: var(--lh-snug); }
+  @media (min-width: 40rem) {
+    .spec li { grid-template-columns: 11rem minmax(0, 1fr); gap: var(--sp-4); align-items: baseline; }
+  }
+</style>
