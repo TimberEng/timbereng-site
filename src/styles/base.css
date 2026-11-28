@@ -69,7 +69,11 @@ body {
     repeating-linear-gradient(to right,
       var(--grid-major) 0 1px, transparent 1px var(--grid-major-size)),
     repeating-linear-gradient(to bottom,
-      var(--grid-major) 0 1px, transparent 1px var(--grid-major-size));
+      var(--grid-major) 0 1px, transparent 1px var(--grid-major-size)),
+    repeating-linear-gradient(to right,
+      var(--grid-minor) 0 1px, transparent 1px var(--grid-minor-size)),
+    repeating-linear-gradient(to bottom,
+      var(--grid-minor) 0 1px, transparent 1px var(--grid-minor-size));
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
@@ -201,6 +205,41 @@ hr, .rule {
    instead of scrolling inside its own box. */
 .block__body { min-width: 0; }
 
+/* A block whose body sits on a pale accent field. */
+.block--field .block__body {
+  padding: var(--sp-6);
+  background-color: var(--accent-pale);
+  border: var(--rule) solid var(--accent-line);
+}
+.block--field .block__body :is(li, hr, td, th) {
+  border-color: var(--accent-line);
+}
+
+/* Block 5: the one real number, pulled out of the prose. Mark red. */
+.outcome {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-4);
+  margin: 0;
+  padding-left: var(--sp-4);
+  border-left: var(--rule) solid var(--mark);
+}
+.outcome__n {
+  font-family: var(--font-mono);
+  font-size: var(--fs-h1);
+  line-height: var(--lh-tight);
+  letter-spacing: var(--tr-display);
+  color: var(--mark);
+}
+.outcome__k {
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  text-transform: uppercase;
+  letter-spacing: var(--tr-micro);
+  line-height: 1.4;
+  color: var(--ink-muted);
+}
+
 .block__body > * + * { margin-top: var(--sp-4); }
 .block__body > * + :is(h2, h3) { margin-top: var(--sp-8); }
 
@@ -265,16 +304,17 @@ hr, .rule {
 .nav a:hover { color: var(--accent); }
 .nav a[aria-current='page'] {
   color: var(--ink);
-  border-bottom: var(--rule) solid var(--accent);
+  border-bottom: var(--rule) solid var(--mark);
   padding-bottom: 2px;
 }
 
 .colophon {
   margin-top: var(--sp-24);
-  border-top: var(--rule) solid var(--hairline-strong);
   padding-block: var(--sp-8) var(--sp-12);
   font-size: var(--fs-fine);
-  color: var(--ink-muted);
+  background-color: var(--accent-deep);
+  color: var(--on-accent);
 }
+.colophon :is(p, .fine) { color: var(--on-accent); }
 .colophon p { max-width: var(--measure); }
 .colophon__disclaimer { margin-top: var(--sp-3); }

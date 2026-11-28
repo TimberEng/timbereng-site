@@ -100,7 +100,7 @@ import diagram from '../../../diagrams/oven-monitoring/diagram.svg?raw';
     </div>
   </section>
 
-  <section class="block">
+  <section class="block block--field">
     <MicroLabel text="Built with" />
     <div class="block__body">
       <ul class="spec" role="list">
@@ -120,9 +120,12 @@ import diagram from '../../../diagrams/oven-monitoring/diagram.svg?raw';
   <section class="block">
     <MicroLabel text="Outcome" />
     <div class="block__body">
+      <p class="outcome">
+        <span class="outcome__n">&lt;20</span>
+        <span class="outcome__k">oven users notified automatically</span>
+      </p>
       <p>
-        Oven use is now logged on every session. The fewer than twenty people
-        who use the ovens are notified automatically, and an overdue run is
+        Oven use is now logged on every session, and an overdue run is
         followed up the next day rather than discovered by whoever needs the
         oven next.
       </p>

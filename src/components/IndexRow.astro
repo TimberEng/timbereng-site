@@ -60,10 +60,18 @@ const n = String(index).padStart(2, '0');
   .index-row__link:hover { background-color: var(--accent-wash); }
 
   .index-row__n {
+    justify-self: start;
+    padding: var(--sp-1) var(--sp-2);
     font-family: var(--font-mono);
     font-size: var(--fs-micro);
+    font-weight: var(--fw-medium);
     letter-spacing: var(--tr-micro);
-    color: var(--ink-faint);
+    background-color: var(--accent);
+    color: var(--on-accent);
+    transition: background-color 120ms linear;
+  }
+  .index-row__link:hover .index-row__n {
+    background-color: var(--accent-deep);
   }
 
   .index-row__thumb {

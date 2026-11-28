@@ -49,7 +49,14 @@ diagrams/<slug>/         diagram source HTML; exported SVG is inlined on pages
 Every colour, size and space value comes from `tokens.css`. Never hard-code
 a hex, px font size or arbitrary margin in a component or page.
 
-- ONE accent colour (`--accent`, engineering blue). Never introduce a second.
+- Two accent colours, and only two. `--accent` (engineering blue) carries
+  links, headings and all diagram linework. `--mark` (drafting red) is
+  reserved for revision and status marks — margin labels, a `NEW` chip,
+  the block-5 number, the active nav underline — and stays under 5% of
+  any page. `--mark` never carries links, body text, headings, diagram
+  connectors or flow dots, and is not available for error states.
+  Never introduce a third. Decided 28 Nov 2026; see the Project doc
+  `claude/palette-decision.md`.
 - Square corners. `border-radius` is banned.
 - No `box-shadow`. No `gradient`. Depth is expressed with hairline rules.
 - Rules are `1px solid var(--hairline)`, nothing heavier.

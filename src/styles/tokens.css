@@ -6,15 +6,16 @@
 
 :root {
   /* --- Colour ------------------------------------------------------
-     One accent only. Everything else is paper, ink and hairline.
+     Two inks. --accent carries links, headings and all linework;
+     --mark is revision and status marks only, under 5% of a page.
      Contrast against --paper is noted; all text tones clear 4.5:1.   */
   --paper:            #f5f2ea;   /* the drafting sheet itself         */
-  --paper-desk:       #e9e5d9;   /* the surface the sheet lies on     */
-  --paper-sunk:       #efebe1;   /* recessed panel, table stripe      */
+  --paper-desk:       #ddd6c6;   /* the surface the sheet lies on     */
+  --paper-sunk:       #e8e3d6;   /* recessed panel, table stripe      */
 
   --ink:              #1b1a17;   /* body text            ~15:1        */
   --ink-muted:        #5f5b52;   /* captions, secondary   ~6.0:1      */
-  --ink-faint:        #6f6a5e;   /* micro-labels          ~4.8:1      */
+  --ink-faint:        #65604f;   /* micro-labels          ~5.5:1      */
 
   --hairline:         #cdc7b9;   /* every rule and border             */
   --hairline-strong:  #a9a294;   /* section break, table head         */
@@ -26,6 +27,16 @@
   --accent-deep:      #0a3659;   /* hover, active                     */
   --accent-mid:       #3d7cb0;   /* flow dots, diagram fill ~4.0:1    */
   --accent-wash:      rgba(15, 76, 129, 0.075);
+  --accent-pale:      #d6e0e9;   /* large blue field       ~13:1      */
+  --accent-line:      #a8bed3;   /* hairline inside a pale field      */
+  --on-accent:        #eeeae0;   /* text on accent, deep   ~10:1      */
+
+  /* Revision red. Margin labels, a NEW chip, the block-5 number and
+     the active nav underline. Never links, body text, headings,
+     connectors, flow dots or error states. Under 5% of a page.       */
+  --mark:             #b4352a;   /* revision mark          ~5.4:1     */
+  --mark-deep:        #8e2a21;   /* hover, active          ~7.5:1     */
+  --mark-wash:        rgba(180, 53, 42, 0.07);
 
   /* --- Type --------------------------------------------------------
      IBM Plex Sans for prose, IBM Plex Mono for micro-labels and data. */
