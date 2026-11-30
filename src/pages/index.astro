@@ -2,6 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import MicroLabel from '../components/MicroLabel.astro';
 import IndexRow from '../components/IndexRow.astro';
+import MotionVideo from '../components/MotionVideo.astro';
 ---
 
 <BaseLayout
@@ -9,7 +10,6 @@ import IndexRow from '../components/IndexRow.astro';
   description="Interactive engineering teaching tools, lab instrument trainers and workflow automation case studies by Chunhao (Alan) Lyu."
 >
   <section class="block">
-    <MicroLabel text="Sheet 00 / 04" />
     <div class="block__body">
       <h1 class="display">I build the tools the work needs.</h1>
       <p class="lead">
@@ -18,7 +18,20 @@ import IndexRow from '../components/IndexRow.astro';
         tools, instrument trainers and automated lab workflows &mdash; built
         for problems I ran into myself.
       </p>
-      {/* Hero wireframe axonometric goes here — pending source drawing. */}
+      <figure class="fig">
+        <MotionVideo
+          src="/video/connection-assembly.mp4"
+          poster="/video/connection-assembly.jpg"
+          width={1000}
+          height={560}
+          label="Exploded assembly of a dowelled steel-plate moment connection between a laminated veneer lumber beam and column."
+        />
+        <figcaption>
+          <span class="fig__n">Fig. 01</span>
+          Dowelled steel-plate moment connection, LVL beam to LVL column
+          &mdash; assembly sequence from my doctoral research on mass timber.
+        </figcaption>
+      </figure>
     </div>
   </section>
 
@@ -47,6 +60,13 @@ import IndexRow from '../components/IndexRow.astro';
           description="Research, teaching, laboratory and testing experience, and contact."
           meta="Profile"
         />
+        <IndexRow
+          index={4}
+          title="Publications"
+          href="/publications/"
+          description="Seven peer-reviewed journal articles on mass timber structures and their connections."
+          meta="Journal"
+        />
       </ol>
     </div>
   </section>
@@ -54,4 +74,5 @@ import IndexRow from '../components/IndexRow.astro';
 
 <style>
   .index-list { list-style: none; padding: 0; margin: 0; }
+
 </style>

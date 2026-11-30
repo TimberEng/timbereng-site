@@ -9,7 +9,6 @@ import IndexRow from '../../components/IndexRow.astro';
   description="Interactive engineering teaching tools and lab instrument trainers, running live in the browser."
 >
   <section class="block">
-    <MicroLabel text="Sheet 01 / 04" />
     <div class="block__body">
       <h1>Tools</h1>
       <p class="lead">
@@ -35,6 +34,8 @@ import IndexRow from '../../components/IndexRow.astro';
           href="/tools/deflected-shapes/"
           description="Eleven beams and frames deformed by dragging, with M, V and N diagrams switching live."
           meta="HTML · SVG"
+          thumb="/thumbs/deflected-shapes.png"
+          thumbAlt="Screenshot of the deflected shapes tool: a simply supported beam with its bending moment diagram and deflected shape."
         />
         <IndexRow
           index={2}
@@ -42,6 +43,8 @@ import IndexRow from '../../components/IndexRow.astro';
           href="/tools/minidisk-infiltrometer/"
           description="Tension infiltrometer trainer — run the test, read the meniscus, fit the curve, diagnose the faults."
           meta="HTML · Canvas"
+          thumb="/thumbs/minidisk-infiltrometer.png"
+          thumbAlt="Screenshot of the Mini Disk infiltrometer trainer: the simulated instrument beside its step-by-step procedure."
         />
       </ol>
       <p class="fine">

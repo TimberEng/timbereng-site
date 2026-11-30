@@ -1,0 +1,176 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import MicroLabel from '../../components/MicroLabel.astro';
+import MotionVideo from '../../components/MotionVideo.astro';
+
+const PUBLICATIONS = [
+  {
+    authors: 'Lyu, C. H., Gilbert, B. P., Guan, H., Underhill, I. D., Gunalan, S., Karampour, H. & Masaeli, M.',
+    year: 2020,
+    title: 'Experimental collapse response of post-and-beam mass timber frames under a quasi-static column removal scenario',
+    where: 'Engineering Structures 213, 110562',
+    doi: '10.1016/j.engstruct.2020.110562',
+  },
+  {
+    authors: 'Masaeli, M., Gilbert, B. P., Karampour, H., Underhill, I. D., Lyu, C. H. & Gunalan, S.',
+    year: 2020,
+    title: 'Scaling effect on the moment and shear responses of three types of beam-to-column connectors used in mass timber buildings',
+    where: 'Engineering Structures 208, 110329',
+    doi: '10.1016/j.engstruct.2020.110329',
+  },
+  {
+    authors: 'Lyu, C. H., Gilbert, B. P., Guan, H., Underhill, I. D., Gunalan, S. & Karampour, H.',
+    year: 2021,
+    title: 'Experimental study on the quasi-static progressive collapse response of post-and-beam mass timber buildings under an edge column removal scenario',
+    where: 'Engineering Structures 228, 111425',
+    doi: '10.1016/j.engstruct.2020.111425',
+  },
+  {
+    authors: 'Lyu, C. H., Gilbert, B. P., Guan, H., Underhill, I. D., Gunalan, S. & Karampour, H.',
+    year: 2021,
+    title: 'Experimental study on the quasi-static progressive collapse response of post-and-beam mass timber buildings under corner column removal scenarios',
+    where: 'Engineering Structures 242, 112497',
+    doi: '10.1016/j.engstruct.2021.112497',
+  },
+  {
+    authors: 'Lyu, C. H., Gilbert, B. P., Guan, H., Karampour, H. & Gunalan, S.',
+    year: 2022,
+    title: 'Finite element modelling of the progressive collapse of post-and-beam mass timber building substructures under edge and corner column removal scenarios',
+    where: 'Journal of Building Engineering 49, 104012',
+    doi: '10.1016/j.jobe.2022.104012',
+  },
+  {
+    authors: 'Cheng, X., Gilbert, B. P., Lyu, C. H. & Guan, H.',
+    year: 2023,
+    title: 'Strain rate effect on the embedment mechanical properties and fracture behaviour of softwood laminated veneer lumbers: implications to timber connections',
+    where: 'Journal of Structural Engineering 149(9), 04023121',
+    doi: '10.1061/jsendh.steng-12508',
+  },
+  {
+    authors: 'Karkoodi, S., Karampour, H., Lyu, C. H., Gilbert, B. P., McGavin, R. L., Gunalan, S. & Ghanbari-Ghazijahani, T.',
+    year: 2023,
+    title: 'An investigation of a novel wood fibre-filled steel tubular (FFST) systems for construction',
+    where: 'Construction and Building Materials 401, 132939',
+    doi: '10.1016/j.conbuildmat.2023.132939',
+  },
+];
+---
+
+<BaseLayout
+  title="Publications"
+  description="Peer-reviewed journal articles on the progressive collapse resistance of post-and-beam mass timber buildings and the connections used in them."
+>
+  <section class="block">
+    <div class="block__body">
+      <h1>Publications</h1>
+      <p class="lead">
+        Seven peer-reviewed journal articles, four as first author.
+      </p>
+      <p>
+        Most of the work is the experimental and numerical study of
+        post-and-beam mass timber buildings under column removal, with
+        related papers on beam-to-column connectors and on the material
+        behaviour those connections depend on.
+      </p>
+      <figure class="fig">
+        <MotionVideo
+          src="/video/lab-test.mp4"
+          poster="/video/lab-test.jpg"
+          width={1280}
+          height={720}
+          label="A full-scale post-and-beam mass timber substructure loaded by steel weights during a column removal test."
+        />
+        <figcaption>
+          <span class="fig__n">Fig. 01</span>
+          Full-scale post-and-beam mass timber substructure during a
+          quasi-static column removal test.
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="block">
+    <MicroLabel text="Journal articles" />
+    <div class="block__body">
+      <ol class="pubs" role="list">
+        {PUBLICATIONS.map((pub, i) => (
+          <li>
+            <span class="pubs__n">{String(i + 1).padStart(2, '0')}</span>
+            <div class="pubs__body">
+              <span class="pubs__title">{pub.title}</span>
+              <p class="pubs__authors" set:html={pub.authors.replace('Lyu, C. H.', '<span class="pubs__me">Lyu, C. H.</span>')} />
+              <p class="pubs__where">{pub.where} &middot; {pub.year}</p>
+              <p class="pubs__doi"><a href={`https://doi.org/${pub.doi}`}>{pub.doi}</a></p>
+            </div>
+          </li>
+        ))}
+      </ol>
+      <p class="fine">
+        Peer-reviewed journal articles only. Conference papers are not listed.
+      </p>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .pubs { list-style: none; padding: 0; margin: 0; }
+
+  .pubs li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--sp-2);
+    padding-block: var(--sp-4);
+    border-top: var(--rule) solid var(--hairline);
+    max-width: var(--measure);
+  }
+  .pubs li:last-child { border-bottom: var(--rule) solid var(--hairline); }
+
+  .pubs__n {
+    font-family: var(--font-mono);
+    font-size: var(--fs-micro);
+    font-weight: var(--fw-medium);
+    letter-spacing: var(--tr-micro);
+    color: var(--accent);
+  }
+
+  .pubs__body { display: grid; gap: var(--sp-1); min-width: 0; }
+  .pubs__body > * { margin: 0; }
+
+  .pubs__title {
+    font-size: var(--fs-body);
+    font-weight: var(--fw-medium);
+    line-height: var(--lh-snug);
+    color: var(--ink);
+  }
+
+  .pubs__authors {
+    font-size: var(--fs-fine);
+    line-height: var(--lh-snug);
+    color: var(--ink-muted);
+  }
+  .pubs__me { font-weight: var(--fw-medium); color: var(--ink); }
+
+  .pubs__where {
+    font-family: var(--font-mono);
+    font-size: var(--fs-micro);
+    text-transform: uppercase;
+    letter-spacing: var(--tr-micro);
+    line-height: 1.5;
+    color: var(--ink-faint);
+  }
+
+  .pubs__doi {
+    font-family: var(--font-mono);
+    font-size: var(--fs-micro);
+    line-height: 1.5;
+    word-break: break-all;
+  }
+
+  @media (min-width: 40rem) {
+    .pubs li {
+      grid-template-columns: 2.5rem minmax(0, 1fr);
+      gap: var(--sp-4);
+      align-items: baseline;
+    }
+  }
+</style>

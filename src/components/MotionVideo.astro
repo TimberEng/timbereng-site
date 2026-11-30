@@ -1,0 +1,53 @@
+---
+/**
+ * A silent demo loop, not a video player.
+ *
+ * Ships with controls and no autoplay, so with scripting off the clip is
+ * still a poster someone can choose to play. The script then takes the
+ * controls away and starts the loop — but only when the reader has not
+ * asked for reduced motion, which is the same rule <FlowDiagram> follows.
+ */
+interface Props {
+  src: string;
+  poster: string;
+  width: number;
+  height: number;
+  /** What the clip shows, for screen readers and for anyone who cannot play it. */
+  label: string;
+}
+const { src, poster, width, height, label } = Astro.props;
+---
+
+<video
+  class="motion-video"
+  src={src}
+  poster={poster}
+  width={width}
+  height={height}
+  aria-label={label}
+  preload="metadata"
+  controls
+  loop
+  muted
+  playsinline
+></video>
+
+<script>
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+  if (!reduce.matches) {
+    const clips = document.querySelectorAll<HTMLVideoElement>('video.motion-video');
+    clips.forEach((clip) => {
+      clip.removeAttribute('controls');
+      clip.play().catch(() => clip.setAttribute('controls', ''));
+    });
+  }
+</script>
+
+<style>
+  .motion-video {
+    display: block;
+    width: 100%;
+    height: auto;
+    background-color: var(--paper-sunk);
+  }
+</style>
