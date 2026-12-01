@@ -82,7 +82,7 @@
   --sp-32:  8rem;
 
   /* --- Layout ------------------------------------------------------ */
-  --page-max:   72rem;     /* 1152px outer frame                       */
+  --page-max:   80rem;     /* 1280px outer frame                       */
   --measure:    68ch;      /* cap on body copy line length             */
   --gutter:     clamp(1.25rem, 4vw, 3rem);
   --label-col:  11rem;     /* margin column reserved for micro-labels  */
